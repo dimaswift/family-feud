@@ -7,3 +7,5 @@ server/data/game_state.json
 # the portable Node shipped next to the exe
 bin/
 *.exe
+# local tool settings
+.claude/
