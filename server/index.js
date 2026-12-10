@@ -8,6 +8,7 @@ const { exec } = require('child_process');
 const { getLocalIps } = require('./ipUtils');
 const questionStore = require('./questionStore');
 const FeudGame = require('./FeudGame');
+const Buzzers = require('./buzzers');
 
 const app = express();
 app.use(cors());
@@ -32,6 +33,8 @@ const io = new Server(server, {
 });
 
 const game = new FeudGame(io);
+// The two big buttons, through the tap-race app on the Fractonica hub (BUZZERS=off to leave them out)
+const buzzers = new Buzzers(game);
 
 function readSoundCatalog() {
     for (const dir of [path.join(clientBuildPath, 'sounds', 'lib'), path.join(__dirname, '../client/public/sounds/lib')]) {
@@ -151,6 +154,7 @@ function startServer(preferredPort) {
                     exec(`start http://localhost:${p}`);
                 }
 
+                buzzers.start().catch(e => console.log('[buzzers] Could not start: ' + e.message));
                 resolve({ server, io, port: p, allIps, PRIMARY_IP });
             };
 

@@ -53,6 +53,7 @@ class FeudGame {
         this.timerDoneTimeout = null;
         this.splashTimer = null;
         this.saveTimer = null;
+        this.buzzers = null;          // the big buttons (server/buzzers.js), when connected
         this.s = this.defaultState();
         this.restore();
     }
@@ -326,6 +327,7 @@ class FeudGame {
             case 'feud_timer_start': return this.startTimer(p.seconds);
             case 'feud_timer_stop': return this.stopTimer();
             case 'feud_play_sound': if (p.sound) this.emitSound(String(p.sound)); return undefined;
+            case 'feud_buzz_test': if (this.buzzers) this.buzzers.test(p.team); return undefined;
             default: return undefined;
         }
     }
@@ -440,6 +442,11 @@ class FeudGame {
         if (this.s.activeTeam === t) return false;
         this.s.activeTeam = t;
         return true;
+    }
+
+    // A big button won the race for the face-off: that team gets the turn (undo gives a new race)
+    buzzWinner(team) {
+        this.commit(() => this.s.phase === 'round' && !this.s.activeTeam && this.setActiveTeam(team));
     }
 
     nextRound() {
@@ -745,6 +752,7 @@ class FeudGame {
     broadcastState(extra) {
         this.io.emit('game_state', this.getState(extra));
         this.scheduleSave();
+        if (this.buzzers) this.buzzers.onGameState();
     }
 
     sendStateTo(socket) {
@@ -826,6 +834,7 @@ class FeudGame {
             packId: this.pack().id,
             packs: this.packs.map(p => ({ id: p.id, name: p.name, count: p.questions.length, played: (s.played[p.id] || []).length })),
             canUndo: this.history.length > 0,
+            buzzers: this.buzzers ? this.buzzers.status() : null,
             ...extra
         };
     }
