@@ -1,15 +1,19 @@
 // Buzzers: two Fractonica big buttons decide which team answers first.
 //
 // The race itself (who pressed first, by each device's own clock; lighting and sounding only the
-// winner's button) is done by the tap-race app on the Fractonica hub. This file is its client:
-// it opens a race when the host lowers the question onto the board, and gives the turn to the
-// team whose button won. Player 1 is team1 (red), player 2 is team2 (blue).
+// winner's button) is done by the tap-race app on the Fractonica hub. This file is its client.
+// Player 1 is team1 (red), player 2 is team2 (blue).
 //
-//   question shown, nobody has the turn  -> arm + go (the question on the board is the cue)
-//   a button wins                        -> that team gets the turn (undoable, like a tap on the remote);
-//                                           its button stays lit while the team plays
-//   the host undoes it / clears the turn -> a new race
-//   the host picks a team by hand, steal, bank given, question hidden, next round -> race off, lights off
+// The turn contest, run by the host from the remote:
+//   «Розыгрыш хода» (feud_buzz_arm)  the race is armed; the host reads the question out loud.
+//                                    A press now is a false start: that button is out of this contest.
+//   «Старт» (feud_buzz_go)           the host has finished reading: from now on the first press wins.
+//   a button wins                    that team gets the turn (undoable, like a tap on the remote),
+//                                    the board plays a sound and shows the team; its button stays lit
+//                                    while the team plays.
+//   «Отмена» (feud_buzz_cancel)      the contest is called off.
+// The contest also ends (lights off) when the host picks a team by hand or undoes the result, on a
+// steal, when the bank is given, on another question or round, or outside the rounds.
 //
 // Settings (environment): BUZZERS=off, TAP_RACE_URL (ws://127.0.0.1:8310/v1),
 // BUZZER_TEAM1 (big-button-one), BUZZER_TEAM2 (big-button-two): device aliases or ids on the hub.
@@ -26,9 +30,9 @@ class Buzzers {
         this.race = null;
         this.error = this.enabled ? null : 'off';
         this.playersSent = null;   // JSON of the players last given to tap-race
-        this.roundId = null;       // the tap-race round this game opened
-        this.roundKey = null;      // ...for this question
-        this.won = null;           // { round, key, team, reaction_ms, margin_ms }
+        // The contest in progress: { key, round, phase: armed|live|won|no_winner, falseStarts: [team],
+        // team, reactionMs, marginMs, why }, or null
+        this.contest = null;
         this.chain = Promise.resolve();
         this.lastStatus = '';
         game.buzzers = this;
@@ -52,82 +56,115 @@ class Buzzers {
             console.log(`[buzzers] ${connected ? 'Connected to' : 'Lost'} tap-race at ${this.url}`);
             this.playersSent = null;           // tap-race may have restarted or been used by someone else
             if (connected) this.setError(null);
-            this.schedule();
+            this.schedule(() => this.reconcile());
             this.publish();
         });
-        race.on('winner', (w) => this.onWinner(w));
-        race.on('false_start', (f) => console.log(`[buzzers] Early press: player ${f.player}`));
+        race.on('winner', (w) => this.applyWinner(w.round, w.player, w.reaction_ms, w.margin_ms));
+        race.on('false_start', (f) => this.onFalseStart(f));
+        race.on('no_winner', (n) => this.onNoWinner(n));
         race.on('state', () => { this.checkStateWinner(); this.publish(); });
     }
 
-    // ------------------------------------------------------------ from the game
-    // Called after every change of the game state
-    onGameState() {
-        if (this.race) this.schedule();
-    }
-
-    // What the race should be doing for the game as it is now
-    desired() {
-        const s = this.game.s;
-        const open = s.phase === 'round' && s.questionShown && !s.splash && !s.awarded && !s.steal;
-        if (!open) return { mode: 'off' };
-        const key = `${s.packId}:${s.questionId}:${s.roundIndex}`;
-        if (!s.activeTeam) return { mode: 'race', key };
-        const w = this.won;
-        if (w && w.key === key && w.team === s.activeTeam) return { mode: 'hold', key };
-        return { mode: 'off' };              // the host chose the team by hand
-    }
+    // ------------------------------------------------------------ host commands
+    arm() { this.schedule(() => this.doArm()); }
+    go() { this.schedule(() => this.doGo()); }
+    cancel() { this.schedule(() => this.end('cancelled')); }
 
     // Lights and sounds one team's button for a second, to tell them apart
     test(team) {
         const i = TEAMS.indexOf(team);
-        if (i < 0 || !this.race || !this.race.connected) return;
+        if (i < 0 || !this.connected()) return;
         this.race.test(i + 1).catch((e) => console.log(`[buzzers] Test failed: ${e.message}`));
     }
 
-    // ------------------------------------------------------------ reconcile
-    // One step at a time: tap-race answers asynchronously and the game may change meanwhile
-    schedule() {
-        this.chain = this.chain.then(() => this.reconcile()).catch((e) => {
+    // Called after every change of the game state
+    onGameState() {
+        if (this.race) this.schedule(() => this.reconcile());
+    }
+
+    // ------------------------------------------------------------ steps, one at a time
+    // tap-race answers asynchronously and the game may change meanwhile
+    schedule(step) {
+        this.chain = this.chain.then(step).catch((e) => {
             this.setError(e.message);
             console.log(`[buzzers] ${e.code || 'error'}: ${e.message}`);
         });
     }
 
-    async reconcile() {
-        const race = this.race;
-        if (!race || !race.connected) return;
-        const round = race.state && race.state.round;
-        const busy = !!(round && LIVE.has(round.phase));
-        const ours = !!(round && round.id === this.roundId);
+    connected() {
+        return !!(this.race && this.race.connected);
+    }
 
-        const d = this.desired();
-        if (d.mode === 'race') {
-            // still running, or decided this moment (the state came before the winner event)
-            if (ours && this.roundKey === d.key && (busy || this.checkStateWinner())) return;
-            // the game owns the buttons now: end a round left open by someone else (the tap-race
-            // test page), since tap-race takes new players only between rounds
-            if (busy) await race.reset();
-            await this.syncPlayers();
-            const { round: id } = await race.arm({
-                players: [1, 2],
-                false_start: 'ignore',          // arm and go are sent together: nobody can be early
-                light: { effect: 'solid', ms: 0 },   // on until the turn ends (reset or the next arm)
-                sound: 'buzz'
-            });
-            this.roundId = id;
-            this.roundKey = d.key;
-            await race.go(id);
-            console.log(`[buzzers] Race ${id} open`);
-            this.publish();
-        } else if (d.mode === 'off' && this.roundId !== null) {
-            this.roundId = null;
-            this.roundKey = null;
-            await race.reset();                 // stops the race and turns the winner's light off
-            this.publish();
-        } else if (!busy) {
-            await this.syncPlayers();           // between turns: keep the labels and colours in step
+    key() {
+        const s = this.game.s;
+        return `${s.packId}:${s.questionId}:${s.roundIndex}`;
+    }
+
+    // A contest can run in a round, before the bank is given, outside a steal
+    canContest() {
+        const s = this.game.s;
+        return s.phase === 'round' && !s.awarded && !s.steal;
+    }
+
+    async doArm() {
+        if (!this.connected()) return this.setError('нет связи с кнопками (tap-race)');
+        if (!this.canContest()) return;
+        const race = this.race;
+        const round = race.state && race.state.round;
+        // the game owns the buttons now: end any open round (ours, or the tap-race test page's),
+        // since tap-race takes new players only between rounds
+        if (round && LIVE.has(round.phase)) await race.reset();
+        await this.syncPlayers();
+        this.contest = null;
+        if (this.game.s.activeTeam) this.game.clearTurnForContest();   // the contest decides the turn
+        const { round: id } = await race.arm({
+            players: [1, 2],
+            false_start: 'lockout',             // pressing while the host still reads: out of this contest
+            light: { effect: 'solid', ms: 0 },  // the winner's button stays lit until the turn ends
+            sound: 'buzz'
+        });
+        this.contest = { key: this.key(), round: id, phase: 'armed', falseStarts: [], team: null, reactionMs: null, marginMs: null, why: null };
+        this.setError(null);
+        console.log(`[buzzers] Contest ${id} armed`);
+        this.event({ type: 'armed' });
+        this.publish();
+    }
+
+    async doGo() {
+        const c = this.contest;
+        if (!c || c.phase !== 'armed' || !this.connected()) return;
+        await this.race.go(c.round);
+        if (this.contest !== c || c.phase !== 'armed') return;   // decided meanwhile (everyone false-started)
+        c.phase = 'live';
+        console.log(`[buzzers] Contest ${c.round}: go`);
+        this.event({ type: 'go' });
+        this.publish();
+    }
+
+    // Stops the race and turns the lights off
+    async end(why) {
+        const c = this.contest;
+        if (!c) return;
+        this.contest = null;
+        console.log(`[buzzers] Contest ${c.round} ended: ${why}`);
+        this.event({ type: 'off', why });
+        this.publish();
+        const round = this.race && this.race.state && this.race.state.round;
+        if (this.connected() && round && round.id === c.round) await this.race.reset();
+    }
+
+    // Ends the contest when the game has moved past it
+    async reconcile() {
+        const c = this.contest;
+        if (!c) {
+            const round = this.race && this.race.state && this.race.state.round;
+            if (this.connected() && !(round && LIVE.has(round.phase))) await this.syncPlayers();   // labels follow renames
+            return;
         }
+        const s = this.game.s;
+        if (!this.canContest() || c.key !== this.key()) return this.end('the game moved on');
+        if ((c.phase === 'armed' || c.phase === 'live') && s.activeTeam) return this.end('the host chose the team');
+        if (c.phase === 'won' && s.activeTeam !== c.team) return this.end('the turn was changed or undone');
     }
 
     async syncPlayers() {
@@ -135,42 +172,56 @@ class Buzzers {
         const players = TEAMS.map((t) => ({ device: this.devices[t], label: teams[t].name, color: teams[t].color }));
         const json = JSON.stringify(players);
         if (json === this.playersSent) return;
-        try {
-            await this.race.setPlayers(players);
-            this.playersSent = json;
-            this.setError(null);
-        } catch (e) {
-            this.playersSent = null;
-            throw e;
-        }
+        this.playersSent = null;
+        await this.race.setPlayers(players);
+        this.playersSent = json;
     }
 
-    // ------------------------------------------------------------ the result
-    onWinner(w) {
-        this.applyWinner(w.round, w.player, w.reaction_ms, w.margin_ms);
-    }
-
-    // The state may arrive before the winner event: take the decision from it too.
-    // True only when this call gave the turn (a decision already applied and then undone is not).
+    // ------------------------------------------------------------ from tap-race
+    // The state may arrive before the winner event: take the decision from it too
     checkStateWinner() {
         const r = this.race && this.race.state && this.race.state.round;
-        if (!r || r.id !== this.roundId || r.phase !== 'decided' || !r.winner) return false;
-        return this.applyWinner(r.id, r.winner.player, r.winner.reaction_ms, r.winner.margin_ms);
+        const c = this.contest;
+        if (!c || !r || r.id !== c.round || r.phase !== 'decided' || !r.winner) return;
+        this.applyWinner(r.id, r.winner.player, r.winner.reaction_ms, r.winner.margin_ms);
     }
 
     applyWinner(round, player, reactionMs, marginMs) {
-        if (round !== this.roundId || (this.won && this.won.round === round)) return false;
+        const c = this.contest;
         const team = TEAMS[player - 1];
-        const d = this.desired();
-        if (!team || d.mode !== 'race' || d.key !== this.roundKey) return false;   // the host has moved on
-        this.won = { round, key: d.key, team, reaction_ms: reactionMs, margin_ms: marginMs };
+        if (!c || c.round !== round || c.phase !== 'live' || !team) return;
+        if (!this.canContest() || c.key !== this.key()) return;   // the host has moved on
+        Object.assign(c, { phase: 'won', team, reactionMs: reactionMs ?? null, marginMs: marginMs ?? null });
         const margin = marginMs == null ? '' : `, ${marginMs.toFixed(1)} ms ahead`;
         console.log(`[buzzers] ${this.game.s.teams[team].name} first: ${reactionMs != null ? reactionMs.toFixed(0) : '?'} ms${margin}`);
-        this.game.buzzWinner(team);
-        return true;
+        this.event({ type: 'winner', team, reactionMs: c.reactionMs, marginMs: c.marginMs });
+        this.game.buzzWinner(team);             // broadcasts the state, with this contest in it
     }
 
-    // ------------------------------------------------------------ status for the board and the remote
+    onFalseStart(f) {
+        const c = this.contest;
+        const team = TEAMS[f.player - 1];
+        if (!c || c.round !== f.round || !team || c.falseStarts.includes(team)) return;
+        c.falseStarts.push(team);
+        console.log(`[buzzers] Contest ${c.round}: false start, ${this.game.s.teams[team].name}`);
+        this.event({ type: 'false_start', team });
+        this.publish();
+    }
+
+    onNoWinner(n) {
+        const c = this.contest;
+        if (!c || c.round !== n.round || n.why === 'reset' || c.phase === 'won') return;
+        c.phase = 'no_winner';
+        c.why = n.why;                           // false_starts: both buttons pressed too early
+        this.event({ type: 'no_winner', why: n.why });
+        this.publish();
+    }
+
+    // ------------------------------------------------------------ out to the board and the remote
+    event(e) {
+        this.game.io.emit('buzz_event', e);
+    }
+
     setError(message) {
         if (this.error === message) return;
         this.error = message;
@@ -179,31 +230,33 @@ class Buzzers {
     }
 
     status() {
-        const race = this.race;
-        const st = race && race.state;
-        const round = st && st.round;
-        const key = this.desired().key;
+        const st = this.race && this.race.state;
         const players = TEAMS.map((team, i) => {
             const p = st && st.players && this.playersSent !== null ? st.players.find((x) => x.id === i + 1) : null;
             return { team, device: this.devices[team], online: !!(p && p.online), ready: !!(p && p.ready) };
         });
-        const live = !!(round && round.id === this.roundId && LIVE.has(round.phase));
-        const won = this.won && this.won.key === key ? this.won : null;
+        const c = this.contest;
         return {
             enabled: this.enabled,
-            connected: !!(race && race.connected),
+            connected: this.connected(),
             error: this.error,
-            open: live,
-            winner: won ? { team: won.team, reactionMs: won.reaction_ms, marginMs: won.margin_ms } : null,
+            canContest: this.canContest(),
+            contest: c ? { phase: c.phase, team: c.team, reactionMs: c.reactionMs, marginMs: c.marginMs, falseStarts: [...c.falseStarts], why: c.why } : null,
             players
         };
+    }
+
+    // The status for a game_state about to be sent; publish() compares with it
+    snapshot() {
+        const status = this.status();
+        this.lastStatus = JSON.stringify(status);
+        return status;
     }
 
     // Sends the game state again when the buzzers' status changed (a button went offline, ...)
     publish() {
         const json = JSON.stringify(this.status());
         if (json === this.lastStatus) return;
-        this.lastStatus = json;
         this.game.io.emit('game_state', this.game.getState());
     }
 }

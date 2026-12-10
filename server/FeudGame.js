@@ -328,6 +328,9 @@ class FeudGame {
             case 'feud_timer_stop': return this.stopTimer();
             case 'feud_play_sound': if (p.sound) this.emitSound(String(p.sound)); return undefined;
             case 'feud_buzz_test': if (this.buzzers) this.buzzers.test(p.team); return undefined;
+            case 'feud_buzz_arm': if (this.buzzers) this.buzzers.arm(); return undefined;
+            case 'feud_buzz_go': if (this.buzzers) this.buzzers.go(); return undefined;
+            case 'feud_buzz_cancel': if (this.buzzers) this.buzzers.cancel(); return undefined;
             default: return undefined;
         }
     }
@@ -444,9 +447,14 @@ class FeudGame {
         return true;
     }
 
-    // A big button won the race for the face-off: that team gets the turn (undo gives a new race)
+    // A big button won the turn contest: that team gets the turn (undoable)
     buzzWinner(team) {
         this.commit(() => this.s.phase === 'round' && !this.s.activeTeam && this.setActiveTeam(team));
+    }
+
+    // The host started a turn contest: nobody has the turn until a button wins it
+    clearTurnForContest() {
+        this.commit(() => this.setActiveTeam(null));
     }
 
     nextRound() {
@@ -834,7 +842,7 @@ class FeudGame {
             packId: this.pack().id,
             packs: this.packs.map(p => ({ id: p.id, name: p.name, count: p.questions.length, played: (s.played[p.id] || []).length })),
             canUndo: this.history.length > 0,
-            buzzers: this.buzzers ? this.buzzers.status() : null,
+            buzzers: this.buzzers ? this.buzzers.snapshot() : null,
             ...extra
         };
     }

@@ -16,7 +16,10 @@ app.use(express.json({ limit: '2mb' }));
 
 // The built client (cd client && npm run build)
 const clientBuildPath = path.join(__dirname, '../client/dist');
-app.use(express.static(clientBuildPath, { redirect: false }));   // /sounds is a page, not the folder
+// index: false: every page goes through sendPage() below, which adds the buzzers' script
+app.use(express.static(clientBuildPath, { redirect: false, index: false }));   // /sounds is a page, not the folder
+// The turn contest on the board and the remote (server/overlay/buzzers.js), kept out of client/dist
+app.use('/buzzers', express.static(path.join(__dirname, 'overlay')));
 
 // Sounds: the library shipped with the game (client/dist/sounds/lib, catalog.json) plus
 // the host's own files from the "sounds" folder next to the exe. A file whose name starts
@@ -102,13 +105,22 @@ io.on('connection', (socket) => {
 });
 
 // Client-side routing: every other URL gets the React app
-app.get(/.*/, (req, res) => {
-    res.sendFile(path.join(clientBuildPath, 'index.html'), (err) => {
-        if (err && !res.headersSent) {
-            res.status(404).send("Client build not found. Please run 'npm run build' in the client directory.");
+// The page of the built client, with the buzzers' script added (re-read when the build changes)
+const OVERLAY_TAGS = '<script src="/socket.io/socket.io.js" defer></script><script src="/buzzers/buzzers.js" defer></script>';
+let pageCache = { mtimeMs: 0, html: '' };
+function sendPage(res) {
+    const file = path.join(clientBuildPath, 'index.html');
+    fs.stat(file, (err, st) => {
+        if (err) return res.status(404).send("Client build not found. Please run 'npm run build' in the client directory.");
+        if (st.mtimeMs !== pageCache.mtimeMs) {
+            const html = fs.readFileSync(file, 'utf8');
+            pageCache = { mtimeMs: st.mtimeMs, html: html.includes('</body>') ? html.replace('</body>', OVERLAY_TAGS + '</body>') : html + OVERLAY_TAGS };
         }
+        res.set('Cache-Control', 'no-cache').type('html').send(pageCache.html);
     });
-});
+}
+
+app.get(/.*/, (req, res) => sendPage(res));
 
 function startServer(preferredPort) {
     return new Promise((resolve, reject) => {
