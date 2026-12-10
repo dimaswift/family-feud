@@ -15,8 +15,13 @@
 // The contest also ends (lights off) when the host picks a team by hand or undoes the result, on a
 // steal, when the bank is given, on another question or round, or outside the rounds.
 //
+// The winner's button lights in one colour for both teams (yellow), at full brightness: tap-race sets only the
+// colour, and a strip boots at brightness 64, so each contest sets the brightness again through the hub's API
+// (loopback only: on another machine than the hub this step is skipped and the strip keeps its brightness).
+//
 // Settings (environment): BUZZERS=off, TAP_RACE_URL (ws://127.0.0.1:8310/v1),
-// BUZZER_TEAM1 (big-button-one), BUZZER_TEAM2 (big-button-two): device aliases or ids on the hub.
+// BUZZER_TEAM1 (big-button-one), BUZZER_TEAM2 (big-button-two): device aliases or ids on the hub,
+// BUZZER_COLOR (#ffff00), BUZZER_BRIGHTNESS (255, 0-255), FR_HUB (http://127.0.0.1:7420): the hub's API.
 
 const TEAMS = ['team1', 'team2'];
 const LIVE = new Set(['armed', 'live']);
@@ -27,6 +32,11 @@ class Buzzers {
         this.enabled = String(env.BUZZERS || '').toLowerCase() !== 'off';
         this.url = env.TAP_RACE_URL || 'ws://127.0.0.1:8310/v1';
         this.devices = { team1: env.BUZZER_TEAM1 || 'big-button-one', team2: env.BUZZER_TEAM2 || 'big-button-two' };
+        this.lightColor = /^#[0-9a-f]{6}$/i.test(env.BUZZER_COLOR || '') ? env.BUZZER_COLOR : '#ffff00';
+        const level = parseInt(env.BUZZER_BRIGHTNESS, 10);
+        this.brightness = Number.isInteger(level) ? Math.max(0, Math.min(255, level)) : 255;
+        this.hubUrl = (env.FR_HUB || 'http://127.0.0.1:7420').replace(/\/+$/, '');
+        this.brightnessError = null;
         this.race = null;
         this.error = this.enabled ? null : 'off';
         this.playersSent = null;   // JSON of the players last given to tap-race
@@ -115,6 +125,7 @@ class Buzzers {
         // since tap-race takes new players only between rounds
         if (round && LIVE.has(round.phase)) await race.reset();
         await this.syncPlayers();
+        this.setBrightness();                   // in the background: the light comes on only at the decision
         this.contest = null;
         if (this.game.s.activeTeam) this.game.clearTurnForContest();   // the contest decides the turn
         const { round: id } = await race.arm({
@@ -169,12 +180,38 @@ class Buzzers {
 
     async syncPlayers() {
         const teams = this.game.s.teams;
-        const players = TEAMS.map((t) => ({ device: this.devices[t], label: teams[t].name, color: teams[t].color }));
+        // the board keeps the team colours; the buttons all light in one colour
+        const players = TEAMS.map((t) => ({ device: this.devices[t], label: teams[t].name, color: this.lightColor }));
         const json = JSON.stringify(players);
         if (json === this.playersSent) return;
         this.playersSent = null;
         await this.race.setPlayers(players);
         this.playersSent = json;
+    }
+
+    // Full brightness on every button's strip (a rebooted button starts at 64), through the hub's API
+    setBrightness() {
+        if (typeof fetch !== 'function') return;
+        const jobs = TEAMS.map((t) => fetch(`${this.hubUrl}/api/v1/op/command_send`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ selector: this.devices[t], command: 'strip.set', args: { brightness: this.brightness }, timeout_s: 2 }),
+            signal: AbortSignal.timeout(4000)
+        }).then(async (res) => {
+            const body = await res.json().catch(() => null);
+            const r = body && body.data && body.data.results && body.data.results[0];
+            if (!res.ok || !body || !body.ok || (r && r.status !== 'ok')) {
+                throw new Error(`${this.devices[t]}: ${(r && r.status) || (body && body.error && (body.error.code || body.error.message)) || 'HTTP ' + res.status}`);
+            }
+        }));
+        Promise.all(jobs).then(() => {
+            if (this.brightnessError) console.log('[buzzers] Brightness set again');
+            this.brightnessError = null;
+        }, (e) => {
+            const msg = e.name === 'TimeoutError' || e.cause ? `the hub's API at ${this.hubUrl} is not reachable` : e.message;
+            if (msg !== this.brightnessError) console.log(`[buzzers] Could not set the brightness: ${msg}`);
+            this.brightnessError = msg;
+        });
     }
 
     // ------------------------------------------------------------ from tap-race
