@@ -1,0 +1,170 @@
+const express = require('express');
+const http = require('http');
+const { Server } = require('socket.io');
+const path = require('path');
+const fs = require('fs');
+const cors = require('cors');
+const { exec } = require('child_process');
+const { getLocalIps } = require('./ipUtils');
+const questionStore = require('./questionStore');
+const FeudGame = require('./FeudGame');
+
+const app = express();
+app.use(cors());
+app.use(express.json({ limit: '2mb' }));
+
+// The built client (cd client && npm run build)
+const clientBuildPath = path.join(__dirname, '../client/dist');
+app.use(express.static(clientBuildPath, { redirect: false }));   // /sounds is a page, not the folder
+
+// Sounds: the library shipped with the game (client/dist/sounds/lib, catalog.json) plus
+// the host's own files from the "sounds" folder next to the exe. A file whose name starts
+// with a slot name (ding.mp3, music-theme-anthem.mp3) becomes one more choice for that slot.
+const USER_SOUNDS = path.join(__dirname, '..', 'sounds');
+app.use('/user-sounds', express.static(USER_SOUNDS));
+
+const server = http.createServer(app);
+const io = new Server(server, {
+    cors: {
+        origin: '*', // phones on the local network + the Vite dev server
+        methods: ['GET', 'POST']
+    }
+});
+
+const game = new FeudGame(io);
+
+function readSoundCatalog() {
+    for (const dir of [path.join(clientBuildPath, 'sounds', 'lib'), path.join(__dirname, '../client/public/sounds/lib')]) {
+        try {
+            const cat = JSON.parse(fs.readFileSync(path.join(dir, 'catalog.json'), 'utf8'));
+            for (const slot of Object.values(cat.slots || {})) {
+                for (const c of slot.candidates) c.url = '/sounds/lib/' + c.file;
+            }
+            return cat;
+        } catch (e) { /* try the next place */ }
+    }
+    return { slots: {} };
+}
+
+app.get('/api/sounds', (req, res) => {
+    const cat = readSoundCatalog();
+    const slots = Object.keys(cat.slots || {}).sort((a, b) => b.length - a.length);
+    let files = [];
+    try { files = fs.readdirSync(USER_SOUNDS); } catch (e) { /* no folder: no own sounds */ }
+    for (const name of files) {
+        if (!/\.(mp3|ogg|wav|m4a|webm|flac)$/i.test(name)) continue;
+        const base = name.toLowerCase();
+        const slot = slots.find(k => base === k || base.startsWith(k + '.') || base.startsWith(k + '-') || base.startsWith(k + '_') || base.startsWith(k + ' '));
+        if (!slot) continue;
+        cat.slots[slot].candidates.push({ id: 'user:' + name, title: 'Свой файл: ' + name, url: '/user-sounds/' + encodeURIComponent(name), user: true });
+    }
+    res.json(cat);
+});
+
+// ---- Question editor: packs of questions ----------------------------------
+app.get('/api/feud/questions', (req, res) => {
+    res.json({ version: 2, packs: game.packs });
+});
+
+app.put('/api/feud/questions', (req, res) => {
+    const { packs, error } = questionStore.sanitizePacks(req.body);
+    if (error) return res.status(400).json({ success: false, message: error });
+    try {
+        questionStore.save(packs);
+    } catch (e) {
+        return res.status(500).json({ success: false, message: 'Не удалось сохранить файл: ' + e.message });
+    }
+    // the running game picks the new questions up immediately
+    game.replaceQuestions(packs);
+    res.json({ success: true, packs: packs.length, count: packs.reduce((n, p) => n + p.questions.length, 0) });
+});
+
+// ---- Sockets: the board screen and the host's phone remote ---------------
+const allIps = getLocalIps();
+const PRIMARY_IP = allIps.length > 0 ? allIps[0].address : 'localhost';
+
+io.on('connection', (socket) => {
+    // The board needs the LAN address to build the QR code for the remote;
+    // the other addresses let the host pick another adapter if this one is wrong
+    const sendInfo = () => socket.emit('system_info', { ip: PRIMARY_IP, allIps, port: server.address()?.port || 3030 });
+    sendInfo();
+    socket.on('request_system_info', sendInfo); // the client may subscribe after the first emit
+
+    socket.on('request_state', () => game.sendStateTo(socket));
+    socket.on('feud_action', (data) => {
+        if (data && data.type) game.handleInput(socket, data);
+    });
+
+    game.sendStateTo(socket);
+});
+
+// Client-side routing: every other URL gets the React app
+app.get(/.*/, (req, res) => {
+    res.sendFile(path.join(clientBuildPath, 'index.html'), (err) => {
+        if (err && !res.headersSent) {
+            res.status(404).send("Client build not found. Please run 'npm run build' in the client directory.");
+        }
+    });
+});
+
+function startServer(preferredPort) {
+    return new Promise((resolve, reject) => {
+        let port = preferredPort || parseInt(process.env.PORT, 10) || 3030;
+
+        function tryBind(p) {
+            if (p > 3100) {
+                return reject(new Error('No available ports between ' + port + ' and 3100'));
+            }
+
+            const errorHandler = (err) => {
+                if (err.code === 'EADDRINUSE') {
+                    console.log(`[PORT] Порт ${p} занят, пробуем ${p + 1}...`);
+                    server.removeListener('listening', listeningHandler);
+                    tryBind(p + 1);
+                } else {
+                    reject(err);
+                }
+            };
+
+            const listeningHandler = () => {
+                server.removeListener('error', errorHandler);
+                // the launcher (Launcher.cs) reads these to find the port and to clean up
+                try {
+                    fs.writeFileSync(path.join(__dirname, '..', '.port'), String(p));
+                    fs.writeFileSync(path.join(__dirname, '..', '.pid'), String(process.pid));
+                } catch (e) {}
+
+                console.log(`
+  ################################################
+  #                                              #
+  #   Народный ответ — сервер игры               #
+  #                                              #
+  #   Board:  http://localhost:${p}              #
+  #   Remote: http://<ip>:${p}/control           #
+  #   Possible Network IPs:                      #
+  ${allIps.map(ip => `#   -> http://${ip.address}:${p}  (${ip.name}${ip.virtual ? ', virtual' : ''})`).join('\n  ')}
+  #                                              #
+  ################################################
+  `);
+
+                if (process.env.AUTO_OPEN !== 'false') {
+                    exec(`start http://localhost:${p}`);
+                }
+
+                resolve({ server, io, port: p, allIps, PRIMARY_IP });
+            };
+
+            server.once('error', errorHandler);
+            server.once('listening', listeningHandler);
+            server.listen(p, '0.0.0.0');
+        }
+
+        tryBind(port);
+    });
+}
+
+if (require.main === module) {
+    startServer();
+}
+
+module.exports = { startServer, server, io, app };

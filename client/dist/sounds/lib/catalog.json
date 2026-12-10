@@ -1,0 +1,760 @@
+{
+ "version": 1,
+ "source": "Mixkit (mixkit.co), Mixkit Free License — free for personal and commercial projects, no attribution required",
+ "slots": {
+  "music-theme": {
+   "label": "Заставка и начало игры",
+   "group": "Музыка",
+   "kind": "music",
+   "default": "mixkit-943",
+   "candidates": [
+    {
+     "id": "mixkit-943",
+     "title": "Game show intro",
+     "file": "music-theme/943.mp3",
+     "seconds": 36.73,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/943/943-preview.mp3",
+     "ru": "Заставка телешоу"
+    },
+    {
+     "id": "mixkit-6",
+     "title": "Fun and Games",
+     "file": "music-theme/6.mp3",
+     "seconds": 138.32,
+     "origin": "https://assets.mixkit.co/music/6/6.mp3",
+     "ru": "Веселье и игры"
+    },
+    {
+     "id": "mixkit-54",
+     "title": "Welcome to The Games",
+     "file": "music-theme/54.mp3",
+     "seconds": 102.67,
+     "origin": "https://assets.mixkit.co/music/54/54.mp3",
+     "ru": "Добро пожаловать на игры"
+    },
+    {
+     "id": "mixkit-706",
+     "title": "Games Music",
+     "file": "music-theme/706.mp3",
+     "seconds": 117.98,
+     "origin": "https://assets.mixkit.co/music/706/706.mp3",
+     "ru": "Игровая музыка"
+    },
+    {
+     "id": "mixkit-1183",
+     "title": "Karma",
+     "file": "music-theme/1183.mp3",
+     "seconds": 135.23,
+     "origin": "https://assets.mixkit.co/music/1183/1183.mp3",
+     "ru": "Карма"
+    }
+   ]
+  },
+  "music-round": {
+   "label": "Фон во время раунда",
+   "group": "Музыка",
+   "kind": "music",
+   "default": "mixkit-1141",
+   "candidates": [
+    {
+     "id": "mixkit-1141",
+     "title": "Funky Triplets",
+     "file": "music-round/1141.mp3",
+     "seconds": 108.48,
+     "origin": "https://assets.mixkit.co/music/1141/1141.mp3",
+     "ru": "Фанковые триоли"
+    },
+    {
+     "id": "mixkit-872",
+     "title": "Gimme that Groove!",
+     "file": "music-round/872.mp3",
+     "seconds": 87.47,
+     "origin": "https://assets.mixkit.co/music/872/872.mp3",
+     "ru": "Дай-ка грув!"
+    },
+    {
+     "id": "mixkit-644",
+     "title": "Upbeat Jazz",
+     "file": "music-round/644.mp3",
+     "seconds": 108.04,
+     "origin": "https://assets.mixkit.co/music/644/644.mp3",
+     "ru": "Бодрый джаз"
+    },
+    {
+     "id": "mixkit-526",
+     "title": "Swing is the Answer",
+     "file": "music-round/526.mp3",
+     "seconds": 108.75,
+     "origin": "https://assets.mixkit.co/music/526/526.mp3",
+     "ru": "Свинг — вот ответ"
+    }
+   ]
+  },
+  "music-final": {
+   "label": "Финал",
+   "group": "Музыка",
+   "kind": "music",
+   "default": "mixkit-665",
+   "candidates": [
+    {
+     "id": "mixkit-665",
+     "title": "Game show suspense timer",
+     "file": "music-final/665.mp3",
+     "seconds": 54.1,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/665/665-preview.mp3",
+     "ru": "Напряжённый таймер"
+    },
+    {
+     "id": "mixkit-942",
+     "title": "Game show fun suspense",
+     "file": "music-final/942.mp3",
+     "seconds": 44.92,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/942/942-preview.mp3",
+     "ru": "Весёлое напряжение"
+    },
+    {
+     "id": "mixkit-680",
+     "title": "Game show kids suspense music",
+     "file": "music-final/680.mp3",
+     "seconds": 31.03,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/680/680-preview.mp3",
+     "ru": "Напряжение по-детски"
+    },
+    {
+     "id": "mixkit-667",
+     "title": "Game show suspense waiting",
+     "file": "music-final/667.mp3",
+     "seconds": 41.78,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/667/667-preview.mp3",
+     "ru": "Тревожное ожидание"
+    },
+    {
+     "id": "mixkit-75",
+     "title": "Almost Game Time",
+     "file": "music-final/75.mp3",
+     "seconds": 99.52,
+     "origin": "https://assets.mixkit.co/music/75/75.mp3",
+     "ru": "Скоро игра"
+    }
+   ]
+  },
+  "music-victory": {
+   "label": "Итоги и победа",
+   "group": "Музыка",
+   "kind": "music",
+   "default": "mixkit-944",
+   "candidates": [
+    {
+     "id": "mixkit-944",
+     "title": "Game show uplifting",
+     "file": "music-victory/944.mp3",
+     "seconds": 34.86,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/944/944-preview.mp3",
+     "ru": "Торжество телешоу"
+    },
+    {
+     "id": "mixkit-1010",
+     "title": "Super Strong",
+     "file": "music-victory/1010.mp3",
+     "seconds": 110,
+     "origin": "https://assets.mixkit.co/music/1010/1010.mp3",
+     "ru": "Суперсила"
+    },
+    {
+     "id": "mixkit-1012",
+     "title": "Take this Higher",
+     "file": "music-victory/1012.mp3",
+     "seconds": 98.71,
+     "origin": "https://assets.mixkit.co/music/1012/1012.mp3",
+     "ru": "Всё выше"
+    },
+    {
+     "id": "mixkit-849",
+     "title": "Light it Up Boy",
+     "file": "music-victory/849.mp3",
+     "seconds": 93.72,
+     "origin": "https://assets.mixkit.co/music/849/849.mp3",
+     "ru": "Зажигай"
+    },
+    {
+     "id": "mixkit-33",
+     "title": "Motivating Mornings",
+     "file": "music-victory/33.mp3",
+     "seconds": 96.2,
+     "origin": "https://assets.mixkit.co/music/33/33.mp3",
+     "ru": "Бодрое утро"
+    }
+   ]
+  },
+  "ding": {
+   "label": "Правильный ответ",
+   "group": "Раунд",
+   "kind": "sfx",
+   "default": "mixkit-2870",
+   "candidates": [
+    {
+     "id": "mixkit-2870",
+     "title": "Correct answer tone",
+     "file": "ding/2870.mp3",
+     "seconds": 1.96,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/2870/2870-preview.mp3",
+     "ru": "Тон правильного ответа"
+    },
+    {
+     "id": "mixkit-952",
+     "title": "Correct answer reward",
+     "file": "ding/952.mp3",
+     "seconds": 2.46,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/952/952-preview.mp3",
+     "ru": "Награда за ответ"
+    },
+    {
+     "id": "mixkit-949",
+     "title": "Correct positive answer",
+     "file": "ding/949.mp3",
+     "seconds": 1.07,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/949/949-preview.mp3",
+     "ru": "Позитивный сигнал"
+    },
+    {
+     "id": "mixkit-947",
+     "title": "Correct answer notification",
+     "file": "ding/947.mp3",
+     "seconds": 1.06,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/947/947-preview.mp3",
+     "ru": "Короткий сигнал"
+    }
+   ]
+  },
+  "reveal": {
+   "label": "Ответ без очков",
+   "group": "Раунд",
+   "kind": "sfx",
+   "default": "mixkit-960",
+   "candidates": [
+    {
+     "id": "mixkit-960",
+     "title": "Tile game reveal",
+     "file": "reveal/960.mp3",
+     "seconds": 2.17,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/960/960-preview.mp3",
+     "ru": "Открытие плитки"
+    },
+    {
+     "id": "mixkit-958",
+     "title": "Revealing bonus notification",
+     "file": "reveal/958.mp3",
+     "seconds": 1.46,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/958/958-preview.mp3",
+     "ru": "Бонус открыт"
+    },
+    {
+     "id": "mixkit-961",
+     "title": "Musical reveal",
+     "file": "reveal/961.mp3",
+     "seconds": 2.46,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/961/961-preview.mp3",
+     "ru": "Музыкальное открытие"
+    }
+   ]
+  },
+  "strike": {
+   "label": "Промах",
+   "group": "Раунд",
+   "kind": "sfx",
+   "default": "mixkit-948",
+   "candidates": [
+    {
+     "id": "mixkit-948",
+     "title": "Wrong answer bass buzzer",
+     "file": "strike/948.mp3",
+     "seconds": 2.55,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/948/948-preview.mp3",
+     "ru": "Басовый зуммер"
+    },
+    {
+     "id": "mixkit-950",
+     "title": "Game show wrong answer buzz",
+     "file": "strike/950.mp3",
+     "seconds": 1.74,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/950/950-preview.mp3",
+     "ru": "Зуммер телешоу"
+    },
+    {
+     "id": "mixkit-3219",
+     "title": "Wrong answer game show",
+     "file": "strike/3219.mp3",
+     "seconds": 3.65,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/3219/3219-preview.mp3",
+     "ru": "Неверно! (телешоу)"
+    },
+    {
+     "id": "mixkit-955",
+     "title": "Wrong electricity buzz",
+     "file": "strike/955.mp3",
+     "seconds": 1.06,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/955/955-preview.mp3",
+     "ru": "Электрический треск"
+    }
+   ]
+  },
+  "triple": {
+   "label": "Третий промах",
+   "group": "Раунд",
+   "kind": "sfx",
+   "default": "mixkit-954",
+   "candidates": [
+    {
+     "id": "mixkit-954",
+     "title": "Wrong long buzzer",
+     "file": "triple/954.mp3",
+     "seconds": 1.22,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/954/954-preview.mp3",
+     "ru": "Длинный зуммер"
+    },
+    {
+     "id": "mixkit-946",
+     "title": "Wrong answer fail notification",
+     "file": "triple/946.mp3",
+     "seconds": 1.95,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/946/946-preview.mp3",
+     "ru": "Провал"
+    },
+    {
+     "id": "mixkit-2032",
+     "title": "Negative answer lose",
+     "file": "triple/2032.mp3",
+     "seconds": 3.02,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/2032/2032-preview.mp3",
+     "ru": "Проигрыш"
+    },
+    {
+     "id": "mixkit-959",
+     "title": "Musical game over",
+     "file": "triple/959.mp3",
+     "seconds": 2.67,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/959/959-preview.mp3",
+     "ru": "Музыкальный конец игры"
+    }
+   ]
+  },
+  "steal": {
+   "label": "Перехват",
+   "group": "Раунд",
+   "kind": "sfx",
+   "default": "mixkit-227",
+   "candidates": [
+    {
+     "id": "mixkit-227",
+     "title": "Ominous drums",
+     "file": "steal/227.mp3",
+     "seconds": 4.09,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/227/227-preview.mp3",
+     "ru": "Зловещие барабаны"
+    },
+    {
+     "id": "mixkit-228",
+     "title": "Ominous drums appear",
+     "file": "steal/228.mp3",
+     "seconds": 3.02,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/228/228-preview.mp3",
+     "ru": "Нарастающие барабаны"
+    },
+    {
+     "id": "mixkit-577",
+     "title": "Tension and suspense drum roll",
+     "file": "steal/577.mp3",
+     "seconds": 5,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/577/577-preview.mp3",
+     "ru": "Напряжённая дробь"
+    }
+   ]
+  },
+  "award": {
+   "label": "Банк уходит команде",
+   "group": "Раунд",
+   "kind": "sfx",
+   "default": "mixkit-1992",
+   "candidates": [
+    {
+     "id": "mixkit-1992",
+     "title": "Coin win notification",
+     "file": "award/1992.mp3",
+     "seconds": 2.5,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/1992/1992-preview.mp3",
+     "ru": "Монеты: выигрыш"
+    },
+    {
+     "id": "mixkit-2015",
+     "title": "Winning chimes",
+     "file": "award/2015.mp3",
+     "seconds": 2.64,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/2015/2015-preview.mp3",
+     "ru": "Победные колокольчики"
+    },
+    {
+     "id": "mixkit-2068",
+     "title": "Achievement completed",
+     "file": "award/2068.mp3",
+     "seconds": 3.6,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/2068/2068-preview.mp3",
+     "ru": "Достижение"
+    },
+    {
+     "id": "mixkit-1993",
+     "title": "Clinking coins",
+     "file": "award/1993.mp3",
+     "seconds": 1.02,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/1993/1993-preview.mp3",
+     "ru": "Звон монет"
+    }
+   ]
+  },
+  "applause": {
+   "label": "Аплодисменты зала",
+   "group": "Раунд",
+   "kind": "sfx",
+   "default": "mixkit-485",
+   "candidates": [
+    {
+     "id": "mixkit-485",
+     "title": "Medium size crowd applause",
+     "file": "applause/485.mp3",
+     "seconds": 7,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/485/485-preview.mp3",
+     "ru": "Аплодисменты зала"
+    },
+    {
+     "id": "mixkit-502",
+     "title": "Auditorium moderate applause and cheering",
+     "file": "applause/502.mp3",
+     "seconds": 7,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/502/502-preview.mp3",
+     "ru": "Аплодисменты и крики"
+    },
+    {
+     "id": "mixkit-518",
+     "title": "Small group cheer and applause",
+     "file": "applause/518.mp3",
+     "seconds": 7,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/518/518-preview.mp3",
+     "ru": "Небольшая группа хлопает"
+    },
+    {
+     "id": "mixkit-476",
+     "title": "Conference audience clapping strongly",
+     "file": "applause/476.mp3",
+     "seconds": 7,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/476/476-preview.mp3",
+     "ru": "Бурные аплодисменты"
+    }
+   ]
+  },
+  "whoosh": {
+   "label": "Поворот табло",
+   "group": "Раунд",
+   "kind": "sfx",
+   "default": "mixkit-1492",
+   "candidates": [
+    {
+     "id": "mixkit-1492",
+     "title": "Cinematic whoosh fast transition",
+     "file": "whoosh/1492.mp3",
+     "seconds": 1.33,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/1492/1492-preview.mp3",
+     "ru": "Кинематографичный свист"
+    },
+    {
+     "id": "mixkit-1489",
+     "title": "Air woosh",
+     "file": "whoosh/1489.mp3",
+     "seconds": 2.26,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/1489/1489-preview.mp3",
+     "ru": "Порыв воздуха"
+    },
+    {
+     "id": "mixkit-1493",
+     "title": "Swirling whoosh",
+     "file": "whoosh/1493.mp3",
+     "seconds": 2.41,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/1493/1493-preview.mp3",
+     "ru": "Закручивающийся свист"
+    },
+    {
+     "id": "mixkit-1490",
+     "title": "Fast whoosh transition",
+     "file": "whoosh/1490.mp3",
+     "seconds": 1.76,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/1490/1490-preview.mp3",
+     "ru": "Быстрый свист"
+    }
+   ]
+  },
+  "round": {
+   "label": "Новый раунд",
+   "group": "Раунд",
+   "kind": "sfx",
+   "default": "mixkit-961",
+   "candidates": [
+    {
+     "id": "mixkit-961",
+     "title": "Musical reveal",
+     "file": "round/961.mp3",
+     "seconds": 2.46,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/961/961-preview.mp3",
+     "ru": "Музыкальное открытие"
+    },
+    {
+     "id": "mixkit-958",
+     "title": "Revealing bonus notification",
+     "file": "round/958.mp3",
+     "seconds": 1.46,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/958/958-preview.mp3",
+     "ru": "Бонус открыт"
+    },
+    {
+     "id": "mixkit-943",
+     "title": "Game show intro (начало)",
+     "file": "round/943.mp3",
+     "seconds": 4.5,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/943/943-preview.mp3",
+     "ru": "Заставка телешоу (начало)"
+    }
+   ]
+  },
+  "tick": {
+   "label": "Тиканье таймера",
+   "group": "Таймер",
+   "kind": "sfx",
+   "default": "mixkit-1061",
+   "candidates": [
+    {
+     "id": "mixkit-1061",
+     "title": "Clock ticker single",
+     "file": "tick/1061.mp3",
+     "seconds": 0.68,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/1061/1061-preview.mp3",
+     "ru": "Тик часов"
+    }
+   ]
+  },
+  "timeup": {
+   "label": "Время вышло",
+   "group": "Таймер",
+   "kind": "sfx",
+   "default": "mixkit-954",
+   "candidates": [
+    {
+     "id": "mixkit-954",
+     "title": "Wrong long buzzer",
+     "file": "timeup/954.mp3",
+     "seconds": 1.22,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/954/954-preview.mp3",
+     "ru": "Длинный зуммер"
+    },
+    {
+     "id": "mixkit-988",
+     "title": "Alarm clock beep",
+     "file": "timeup/988.mp3",
+     "seconds": 3,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/988/988-preview.mp3",
+     "ru": "Будильник"
+    },
+    {
+     "id": "mixkit-1081",
+     "title": "Clock alarm beep",
+     "file": "timeup/1081.mp3",
+     "seconds": 3,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/1081/1081-preview.mp3",
+     "ru": "Сигнал часов"
+    }
+   ]
+  },
+  "final-reveal": {
+   "label": "Ответ открыт",
+   "group": "Финал",
+   "kind": "sfx",
+   "default": "mixkit-961",
+   "candidates": [
+    {
+     "id": "mixkit-961",
+     "title": "Musical reveal",
+     "file": "final-reveal/961.mp3",
+     "seconds": 2.46,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/961/961-preview.mp3",
+     "ru": "Музыкальное открытие"
+    },
+    {
+     "id": "mixkit-960",
+     "title": "Tile game reveal",
+     "file": "final-reveal/960.mp3",
+     "seconds": 2.17,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/960/960-preview.mp3",
+     "ru": "Открытие плитки"
+    },
+    {
+     "id": "mixkit-951",
+     "title": "Positive notification",
+     "file": "final-reveal/951.mp3",
+     "seconds": 2.77,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/951/951-preview.mp3",
+     "ru": "Позитивное уведомление"
+    }
+   ]
+  },
+  "final-points": {
+   "label": "Очки открыты",
+   "group": "Финал",
+   "kind": "sfx",
+   "default": "mixkit-953",
+   "candidates": [
+    {
+     "id": "mixkit-953",
+     "title": "Correct answer fast notification",
+     "file": "final-points/953.mp3",
+     "seconds": 1.12,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/953/953-preview.mp3",
+     "ru": "Быстрый сигнал"
+    },
+    {
+     "id": "mixkit-1053",
+     "title": "Ticking counter",
+     "file": "final-points/1053.mp3",
+     "seconds": 2.2,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/1053/1053-preview.mp3",
+     "ru": "Счётчик"
+    },
+    {
+     "id": "mixkit-1054",
+     "title": "Electric ticking counter",
+     "file": "final-points/1054.mp3",
+     "seconds": 2.2,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/1054/1054-preview.mp3",
+     "ru": "Электронный счётчик"
+    }
+   ]
+  },
+  "repeat": {
+   "label": "Повтор ответа",
+   "group": "Финал",
+   "kind": "sfx",
+   "default": "mixkit-950",
+   "candidates": [
+    {
+     "id": "mixkit-950",
+     "title": "Game show wrong answer buzz",
+     "file": "repeat/950.mp3",
+     "seconds": 1.74,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/950/950-preview.mp3",
+     "ru": "Зуммер телешоу"
+    },
+    {
+     "id": "mixkit-946",
+     "title": "Wrong answer fail notification",
+     "file": "repeat/946.mp3",
+     "seconds": 1.95,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/946/946-preview.mp3",
+     "ru": "Провал"
+    },
+    {
+     "id": "mixkit-2032",
+     "title": "Negative answer lose",
+     "file": "repeat/2032.mp3",
+     "seconds": 3.02,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/2032/2032-preview.mp3",
+     "ru": "Проигрыш"
+    }
+   ]
+  },
+  "drumroll": {
+   "label": "Барабанная дробь перед итогами",
+   "group": "Победа",
+   "kind": "sfx",
+   "default": "mixkit-566",
+   "candidates": [
+    {
+     "id": "mixkit-566",
+     "title": "Drum Roll",
+     "file": "drumroll/566.mp3",
+     "seconds": 5.94,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/566/566-preview.mp3",
+     "hit": 3,
+     "ru": "Барабанная дробь"
+    },
+    {
+     "id": "mixkit-577",
+     "title": "Tension and suspense drum roll",
+     "file": "drumroll/577.mp3",
+     "seconds": 8,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/577/577-preview.mp3",
+     "hit": 5.25,
+     "ru": "Напряжённая дробь"
+    }
+   ]
+  },
+  "win": {
+   "label": "Фанфары",
+   "group": "Победа",
+   "kind": "sfx",
+   "default": "mixkit-226",
+   "candidates": [
+    {
+     "id": "mixkit-226",
+     "title": "Medieval show fanfare announcement",
+     "file": "win/226.mp3",
+     "seconds": 8.2,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/226/226-preview.mp3",
+     "ru": "Торжественные фанфары"
+    },
+    {
+     "id": "mixkit-270",
+     "title": "Fantasy game success notification",
+     "file": "win/270.mp3",
+     "seconds": 3,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/270/270-preview.mp3",
+     "ru": "Сказочный успех"
+    },
+    {
+     "id": "mixkit-944",
+     "title": "Game show uplifting (начало)",
+     "file": "win/944.mp3",
+     "seconds": 8,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/944/944-preview.mp3",
+     "ru": "Торжество телешоу (начало)"
+    }
+   ]
+  },
+  "cheer": {
+   "label": "Ликование зала",
+   "group": "Победа",
+   "kind": "sfx",
+   "default": "mixkit-462",
+   "candidates": [
+    {
+     "id": "mixkit-462",
+     "title": "Huge crowd cheering victory",
+     "file": "cheer/462.mp3",
+     "seconds": 9,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/462/462-preview.mp3",
+     "ru": "Огромная толпа ликует"
+    },
+    {
+     "id": "mixkit-610",
+     "title": "Cheering crowd loud whistle",
+     "file": "cheer/610.mp3",
+     "seconds": 9,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/610/610-preview.mp3",
+     "ru": "Толпа со свистом"
+    },
+    {
+     "id": "mixkit-3022",
+     "title": "Stadium joy shouting crowd",
+     "file": "cheer/3022.mp3",
+     "seconds": 9,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/3022/3022-preview.mp3",
+     "ru": "Стадион радуется"
+    }
+   ]
+  }
+ }
+}

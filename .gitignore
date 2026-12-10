@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+# runtime files written by the server
+server/data/game_state.json
+.port
+.pid
+# the portable Node shipped next to the exe
+bin/
+*.exe
