@@ -106,7 +106,7 @@ io.on('connection', (socket) => {
 
 // Client-side routing: every other URL gets the React app
 // The page of the built client, with the buzzers' script added (re-read when the build changes)
-const OVERLAY_TAGS = '<script src="/socket.io/socket.io.js" defer></script><script src="/buzzers/buzzers.js" defer></script>';
+const OVERLAY_TAGS = '<script src="/socket.io/socket.io.js" defer></script><script src="/buzzers/buzzers.js" defer></script><script src="/buzzers/rules.js" defer></script>';
 let pageCache = { mtimeMs: 0, html: '' };
 function sendPage(res) {
     const file = path.join(clientBuildPath, 'index.html');
