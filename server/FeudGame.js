@@ -14,8 +14,13 @@ const PLAN = [
     { mult: 1, reverse: false },
     { mult: 2, reverse: false },
     { mult: 3, reverse: false },
-    { mult: 4, reverse: true }
+    { mult: 1, reverse: true }       // fixed points by rarity (REVERSE_POINTS), no multiplier
 ];
+
+// «Игра наоборот», as on TV: an answer's points depend only on how rare it is, not on its survey
+// numbers. The rarest answer is worth 240, then 180, 120, 60, 30, and the most popular of six 15
+// (a 7th and 8th answer: 10 and 5; a question with fewer answers starts from the rarest just the same).
+const REVERSE_POINTS = [240, 180, 120, 60, 30, 15, 10, 5];
 
 const DEFAULT_SETTINGS = {
     volume: 0.8,          // sound effects
@@ -232,11 +237,14 @@ class FeudGame {
         };
     }
 
-    // Points of an answer in this round: mirrored in the reverse round
+    // Points of an answer in this round: in the reverse round, fixed points by rarity
     pointsOf(q, i) {
         const a = q.answers;
         if (!a[i]) return 0;
-        return this.roundInfo().reverse ? a[a.length - 1 - i].points : a[i].points;
+        if (!this.roundInfo().reverse) return a[i].points;
+        // rank 0 = the most popular (more survey points; a tie goes to the answer listed first)
+        const rank = a.filter((x, j) => x.points > a[i].points || (x.points === a[i].points && j < i)).length;
+        return REVERSE_POINTS[a.length - 1 - rank] || 0;
     }
 
     // The bank is derived from the opened answers, so it can never drift
