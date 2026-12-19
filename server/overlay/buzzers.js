@@ -1,6 +1,7 @@
 // The turn contest on the screens: added by the server to the pages of the built client
 // (see server/index.js), so it survives a rebuild of client/dist.
-//   /control (the host's remote): the «Розыгрыш хода» panel under the question: start, Старт, Отмена
+//   /control (the host's remote): the «Розыгрыш хода» panel under the question: start, Старт, Отмена,
+//            then what to do in the captains' face-off and in the blitz of a steal
 //   /        (the board): the sound and the banner of the team whose button was first, false starts
 // It talks to the game over its own Socket.IO connection (game_state, buzz_event, feud_action).
 (function () {
@@ -65,7 +66,7 @@
     function mount() {
         const a = anchor();
         const b = state && state.buzzers;
-        const show = !!(a && b && b.enabled && state.phase === 'round');
+        const show = !!(a && b && state.phase === 'round' && (b.enabled || state.faceoff || state.faceoffAgain || state.steal));
         if (!show) {
             if (panel && panel.isConnected) panel.remove();
             return;
@@ -77,7 +78,7 @@
                 const act = e.target.closest('[data-act]');
                 if (!act || act.disabled) return;
                 if (navigator.vibrate) navigator.vibrate(act.dataset.act === 'go' ? 40 : 15);
-                send('feud_buzz_' + act.dataset.act);
+                send(act.dataset.act === 'skip' ? 'feud_faceoff_skip' : 'feud_buzz_' + act.dataset.act);
             });
         }
         if (panel.previousElementSibling !== a) a.after(panel);
@@ -95,13 +96,34 @@
             return `<span title="${p.device}: ${title}"><i class="bz-dot" style="background:${col}"></i>${esc(t.name)}</span>`;
         }).join('');
         const fs = c && c.falseStarts.length ? `<small>Фальстарт: ${c.falseStarts.map((x) => esc(team(x).name)).join(', ')} — без права ответа</small>` : '';
+        // how the button contest went, above the face-off
+        const how = c && c.phase === 'won' ? `${esc(team(c.team).name)} — ${sec(c.reactionMs)}${c.marginMs != null ? ` · раньше на ${sec(c.marginMs)}` : ''}` : '';
+        const racing = c && (c.phase === 'armed' || c.phase === 'live');
         let body;
-        if (!b.connected) {
+        let label = 'Розыгрыш хода';
+        if (state.steal) {
+            label = 'Блиц-опрос';
+            body = `<div class="bz-win" style="background:${team(state.steal.team).color}">Блиц: ${esc(team(state.steal.team).name)}</div>` +
+                `<div class="bz-msg">Спросите версии по очереди, начиная с последнего игрока<small>Капитан — в конце: выбирает одну из версий или называет свою. На табло проверяется только его ответ.</small></div>`;
+        } else if (state.faceoff) {
+            const f = state.faceoff;
+            const t = team(state.activeTeam);
+            const tip = !f.second ? 'Лучшая строка — раунд сразу за ними. Другая строка или промах — отвечает второй капитан.'
+                : f.firstMissed ? 'У соперников промах: любая строка на табло — и раунд играют они.'
+                    : 'Нужна строка дороже, чем у соперников. Иначе раунд играют соперники.';
+            body = `<div class="bz-win" style="background:${t.color}">Отвечает капитан: ${esc(t.name)}${how ? `<small>${how}</small>` : ''}</div>` +
+                `<div class="bz-msg">Откройте его ответ или нажмите «Промах»<small>${tip} Этот промах не идёт в счёт трёх.</small></div>` +
+                `<div class="bz-row"><button class="bz-btn bz-quiet" data-act="skip" style="flex:1">Отдать раунд: ${esc(t.name)}</button>` +
+                (b.connected ? '<button class="bz-btn bz-quiet" data-act="arm">↻ Переиграть</button>' : '') + '</div>';
+        } else if (state.faceoffAgain && !racing && !(c && c.phase === 'no_winner')) {
+            body = `<div class="bz-msg">Оба капитана мимо<small>Вызовите следующих игроков и разыграйте ход ещё раз${b.connected ? '' : ': коснитесь команды, которая отвечает первой'}.</small></div>` +
+                (b.connected ? '<div class="bz-row"><button class="bz-btn bz-arm" data-act="arm">⚡ Ещё раз</button></div>' : '');
+        } else if (!b.connected) {
             body = `<div class="bz-msg">Кнопки не подключены<small>Нужен хаб Fractonica с приложением tap-race</small></div>`;
         } else if (!c) {
             const blocked = !b.canContest;
             body = `<div class="bz-row"><button class="bz-btn bz-arm" data-act="arm"${blocked ? ' disabled' : ''}>⚡ Розыгрыш хода</button></div>` +
-                (blocked ? `<div class="bz-msg"><small>${state.steal ? 'Идёт перехват' : 'Банк уже отдан'} — розыгрыш недоступен</small></div>` : '');
+                (blocked ? '<div class="bz-msg"><small>Банк уже отдан — розыгрыш недоступен</small></div>' : '');
         } else if (c.phase === 'armed') {
             body = `<div class="bz-msg">Прочитайте вопрос вслух<small>Дочитали — жмите «Старт». Нажатие кнопки раньше — фальстарт.</small>${fs}</div>` +
                 `<div class="bz-row"><button class="bz-btn bz-go" data-act="go">СТАРТ ▶</button><button class="bz-btn bz-quiet" data-act="cancel">Отмена</button></div>`;
@@ -110,8 +132,7 @@
                 `<div class="bz-row"><button class="bz-btn bz-quiet" data-act="cancel" style="flex:1">Отмена</button></div>`;
         } else if (c.phase === 'won') {
             const t = team(c.team);
-            const margin = c.marginMs != null ? ` · раньше на ${sec(c.marginMs)}` : '';
-            body = `<div class="bz-win" style="background:${t.color}">Отвечают ${esc(t.name)}<small>${sec(c.reactionMs)}${margin}</small></div>` +
+            body = `<div class="bz-win" style="background:${t.color}">Раунд играют ${esc(t.name)}<small>${how}</small></div>` +
                 `<div class="bz-row"><button class="bz-btn bz-quiet" data-act="arm" style="flex:1">↻ Переиграть</button></div>`;
         } else {
             const why = c.why === 'false_starts' ? 'Обе команды нажали раньше старта' : 'Никто не нажал';
@@ -119,7 +140,7 @@
                 `<div class="bz-row"><button class="bz-btn bz-arm" data-act="arm">⚡ Ещё раз</button></div>`;
         }
         const err = b.error && b.connected ? `<div class="bz-err">${esc(b.error)}</div>` : '';
-        const html = `<div class="bz-head"><span class="bz-label">Розыгрыш хода</span><span class="bz-dots">${dots}</span></div>${body}${err}`;
+        const html = `<div class="bz-head"><span class="bz-label">${label}</span><span class="bz-dots">${b.enabled ? dots : ''}</span></div>${body}${err}`;
         if (html !== lastHtml) {
             panel.innerHTML = html;
             lastHtml = html;
@@ -201,12 +222,17 @@
             const t = team(e.team);
             buzzSound();
             showBanner({ kicker: 'Отвечают', title: t.name, sub: e.reactionMs != null ? sec(e.reactionMs) : '', color: t.color, ms: 4500 });
+        } else if (e.type === 'faceoff_won') {
+            const t = team(e.team);
+            showBanner({ title: `Раунд играют ${t.name}`, color: t.color, small: true, ms: 3500 });
+        } else if (e.type === 'faceoff_again') {
+            showBanner({ title: 'Ещё раз: другие игроки', color: '#6b7280', small: true, ms: 3500 });
         } else if (e.type === 'false_start') {
             const t = team(e.team);
             showBanner({ title: `${t.name} — фальстарт`, color: t.color, small: true, ms: 2500 });
         } else if (e.type === 'no_winner' && e.why === 'false_starts') {
             showBanner({ title: 'Оба фальстарт', color: '#6b7280', small: true, ms: 3000 });
-        } else if (e.type === 'armed' || e.type === 'off') {
+        } else if (e.type === 'armed' || (e.type === 'off' && !(banner && banner.classList.contains('bz-small')))) {
             hideBanner();
         }
     }

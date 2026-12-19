@@ -76,6 +76,8 @@ class FeudGame {
             strikes: 0,
             activeTeam: null,
             steal: null,             // { team, from } after the third strike
+            faceoff: null,           // the captains' contest for the round, see startFaceoff()
+            faceoffAgain: false,     // neither captain's answer was on the board: other players come up
             splash: true,            // the wall is turned to the logo
             splashAuto: false,       // ...only for a moment, between rounds (the music keeps going)
             questionShown: false,    // the question screen is lowered
@@ -138,6 +140,8 @@ class FeudGame {
         s.revealed = Array.from({ length: n }, (_, i) => ([0, 1, 2].includes(prev[i]) ? prev[i] : 0));
         s.strikes = clamp(Number(s.strikes) || 0, 0, 3);
         if (!s.teams[s.activeTeam]) s.activeTeam = null;
+        const f = s.faceoff;
+        if (f && (s.phase !== 'round' || !s.teams[f.first] || !s.teams[s.activeTeam] || s.awarded || s.steal)) s.faceoff = null;
         if (s.steal && (!s.teams[s.steal.team] || !s.teams[s.steal.from])) s.steal = null;
         if (!QUALITY.includes(s.settings.quality)) s.settings.quality = 'auto';
         if (!s.settings.sounds || typeof s.settings.sounds !== 'object' || Array.isArray(s.settings.sounds)) s.settings.sounds = {};
@@ -269,6 +273,8 @@ class FeudGame {
             strikes: 0,
             activeTeam: null,
             steal: null,
+            faceoff: null,
+            faceoffAgain: false,
             questionShown: false
         });
     }
@@ -294,6 +300,7 @@ class FeudGame {
             case 'feud_award_bank': return this.commit(() => this.awardBank(p.team));
             case 'feud_steal_result': return this.commit(() => this.stealResult(!!p.success));
             case 'feud_set_active_team': return this.commit(() => this.setActiveTeam(p.team));
+            case 'feud_faceoff_skip': return this.commit(() => this.skipFaceoff());
             case 'feud_next_round':
             case 'feud_next_question': return this.commit(() => this.nextRound());
             case 'feud_change_question': return this.commit(() => this.changeQuestion(p.dir === -1 ? -1 : 1));
@@ -374,12 +381,69 @@ class FeudGame {
         this.s.revealed[i] = scored ? 1 : 2;
         this.markPlayed(q.id);
         this.emitSound(scored ? 'ding' : 'reveal', { cardIndex: i, points: this.pointsOf(q, i) });
+        if (scored && this.s.faceoff) this.faceoffAnswer(i);
+        // every row opened for points: the bank goes to the team that plays the round
+        // (a steal is still closed by the host with «Удался»)
+        const allOpen = q.answers.slice(0, MAX_CARDS).every((_, j) => this.s.revealed[j] === 1);
+        if (allOpen && scored && this.s.activeTeam && !this.s.steal) this.giveBank(this.s.activeTeam);
+        return true;
+    }
+
+    // ---- face-off: the captains play for the round
+    // It starts when a team gets the turn on an untouched board (a button won, or the host tapped the team).
+    // The first captain answers: the top row wins at once, otherwise the other captain answers too and the
+    // higher row wins. Opened rows stay in the bank; a miss here is not one of the three strikes.
+    // Neither on the board: nobody has the turn and other players come up.
+    // faceoff = { first: team, try: null | { card: index or -1 } } (the first captain's answer)
+    untouched() {
+        const s = this.s;
+        return s.phase === 'round' && !s.awarded && !s.steal && !s.strikes && !s.revealed.some(Boolean);
+    }
+
+    startFaceoff(team) {
+        this.s.faceoff = { first: team, try: null };
+        this.s.faceoffAgain = false;
+    }
+
+    faceoffAnswer(card) {
+        const s = this.s;
+        const f = s.faceoff;
+        const q = this.question();
+        const points = (i) => (i < 0 ? -1 : this.pointsOf(q, i));
+        if (!f.try) {
+            const top = Math.max(...q.answers.map((_, i) => this.pointsOf(q, i)));
+            if (card >= 0 && points(card) === top) return this.endFaceoff(f.first);
+            f.try = { card };
+            s.activeTeam = other(f.first);
+            return;
+        }
+        if (card < 0 && f.try.card < 0) return this.endFaceoff(null);
+        this.endFaceoff(points(card) > points(f.try.card) ? other(f.first) : f.first);
+    }
+
+    endFaceoff(team) {
+        this.s.faceoff = null;
+        this.s.faceoffAgain = !team;
+        this.s.activeTeam = team;
+        this.io.emit('buzz_event', team ? { type: 'faceoff_won', team } : { type: 'faceoff_again' });
+    }
+
+    // The team that has the turn plays the round, without the rest of the face-off
+    skipFaceoff() {
+        if (!this.s.faceoff) return false;
+        this.endFaceoff(this.s.activeTeam);
         return true;
     }
 
     hideCard(i) {
         if (!Number.isInteger(i) || !this.s.revealed[i]) return false;
         this.s.revealed[i] = 0;
+        // the first captain's row was opened by mistake: that captain answers again
+        const f = this.s.faceoff;
+        if (f && f.try && f.try.card === i) {
+            f.try = null;
+            this.s.activeTeam = f.first;
+        }
         return true;
     }
 
@@ -390,6 +454,7 @@ class FeudGame {
             if (!this.s.revealed[i]) { this.s.revealed[i] = 2; any = true; }
         }
         if (!any) return false;
+        this.s.faceoff = null;
         this.markPlayed(q.id);
         this.emitSound('reveal_all');
         return true;
@@ -398,6 +463,11 @@ class FeudGame {
     addStrike() {
         if (this.s.phase !== 'round' || this.s.awarded) return false;
         if (this.s.steal) return this.stealResult(false);        // a miss while stealing = the steal failed
+        if (this.s.faceoff) {                                    // a miss in the face-off is not a strike
+            this.emitSound('steal_fail');                        // the big cross, no strike lamp
+            this.faceoffAnswer(-1);
+            return true;
+        }
         if (this.s.strikes >= 3) return false;
         this.s.strikes++;
         if (this.s.strikes === 3) {
@@ -430,6 +500,7 @@ class FeudGame {
         }
         this.s.awarded = { team, points };
         this.s.steal = null;
+        this.s.faceoff = null;
         this.s.activeTeam = team;
         this.stopTimer(false);
     }
@@ -451,7 +522,10 @@ class FeudGame {
     setActiveTeam(team) {
         const t = this.s.teams[team] ? team : null;
         if (this.s.activeTeam === t) return false;
+        const fresh = t && !this.s.activeTeam && this.untouched();
+        this.s.faceoff = null;                          // choosing a team by hand overrides a face-off
         this.s.activeTeam = t;
+        if (fresh) this.startFaceoff(t);
         return true;
     }
 
@@ -588,6 +662,7 @@ class FeudGame {
         this.s.phase = 'final';
         this.s.results = null;
         this.s.steal = null;
+        this.s.faceoff = null;
         this.s.strikes = 0;
         this.s.activeTeam = this.s.final.team;
         this.s.questionShown = false;
@@ -828,6 +903,8 @@ class FeudGame {
             roundMultiplier: round.mult,
             strikes: s.strikes,
             steal: s.steal,
+            faceoff: s.faceoff ? { first: s.faceoff.first, second: !!s.faceoff.try, firstMissed: !!s.faceoff.try && s.faceoff.try.card < 0 } : null,
+            faceoffAgain: !!s.faceoffAgain,
             awarded: s.awarded,
             questionId: q.id,
             currentQuestionIndex: this.questionIndex(),
