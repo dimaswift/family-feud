@@ -23,9 +23,9 @@ const PLAN = [
 const REVERSE_POINTS = [240, 180, 120, 60, 30, 15, 10, 5];
 
 const DEFAULT_SETTINGS = {
-    volume: 0.8,          // sound effects
+    volume: 0.7,          // band accents and crowd
     music: true,
-    musicVolume: 0.6,
+    musicVolume: 0.4,
     sounds: {},           // slot -> chosen candidate id (see /api/sounds); empty = defaults
     quality: 'auto',      // auto | high | medium | low (graphics of the board)
     finalTarget: 200,
@@ -293,43 +293,44 @@ class FeudGame {
         switch (type) {
             // ---- round (undoable)
             case 'feud_reveal_card': return this.commit(() => this.revealCard(p.cardIndex));
-            case 'feud_hide_card': return this.commit(() => this.hideCard(p.cardIndex));
+            case 'feud_hide_card': return this.commit(() => this.hideCard(p.cardIndex), { cue: 'reset' });
             case 'feud_reveal_all': return this.commit(() => this.revealAll());
             case 'feud_strike': return this.commit(() => this.addStrike());
-            case 'feud_clear_strikes': return this.commit(() => this.clearStrikes());
+            case 'feud_clear_strikes': return this.commit(() => this.clearStrikes(), { cue: 'reset' });
             case 'feud_award_bank': return this.commit(() => this.awardBank(p.team));
             case 'feud_steal_result': return this.commit(() => this.stealResult(!!p.success));
-            case 'feud_set_active_team': return this.commit(() => this.setActiveTeam(p.team));
+            case 'feud_set_active_team': return this.commit(() => this.setActiveTeam(p.team), { cue: 'turn' });
             case 'feud_faceoff_skip': return this.commit(() => this.skipFaceoff());
             case 'feud_next_round':
             case 'feud_next_question': return this.commit(() => this.nextRound());
-            case 'feud_change_question': return this.commit(() => this.changeQuestion(p.dir === -1 ? -1 : 1));
-            case 'feud_prev_question': return this.commit(() => this.changeQuestion(-1));
-            case 'feud_select_question': return this.commit(() => this.selectQuestion(p.index));
-            case 'feud_set_round': return this.commit(() => this.setRound(p.index !== undefined ? p.index : Number(p.round) - 1));
-            case 'feud_adjust_score': return this.commit(() => this.setScore(p.team, (this.s.teams[p.team] ? this.s.teams[p.team].score : 0) + Number(p.delta)));
-            case 'feud_set_score': return this.commit(() => this.setScore(p.team, Number(p.score)));
+            case 'feud_change_question': return this.commit(() => this.changeQuestion(p.dir === -1 ? -1 : 1), { cue: 'whoosh' });
+            case 'feud_prev_question': return this.commit(() => this.changeQuestion(-1), { cue: 'whoosh' });
+            case 'feud_select_question': return this.commit(() => this.selectQuestion(p.index), { cue: 'whoosh' });
+            case 'feud_set_round': return this.commit(() => this.setRound(p.index !== undefined ? p.index : Number(p.round) - 1), { cue: 'round' });
+            case 'feud_adjust_score': return this.commit(() => this.setScore(p.team, (this.s.teams[p.team] ? this.s.teams[p.team].score : 0) + Number(p.delta)), { cue: 'entry' });
+            case 'feud_set_score': return this.commit(() => this.setScore(p.team, Number(p.score)), { cue: 'entry' });
             case 'feud_rename_team': return this.commit(() => this.renameTeam(p.team, p.name));
             case 'feud_new_game':
             case 'feud_reset_game': return this.commit(() => this.newGame());
             case 'feud_show_results': return this.commit(() => this.showResults());
-            case 'feud_back_to_game': return this.commit(() => this.backToGame());
+            case 'feud_back_to_game': return this.commit(() => this.backToGame(), { cue: 'round' });
             case 'feud_select_pack': return this.commit(() => this.selectPack(p.packId));
             case 'feud_reset_played': return this.commit(() => this.resetPlayed());
             case 'feud_undo': return this.undo();
 
             // ---- final (undoable)
             case 'feud_final_start': return this.commit(() => this.finalStart(p.team));
-            case 'feud_final_swap': return this.commit(() => this.finalSwap(p.slot));
-            case 'feud_final_answer': return this.commit(() => this.finalAnswer(p.player, p.slot, p.answer));
+            case 'feud_final_swap': return this.commit(() => this.finalSwap(p.slot), { cue: 'reset' });
+            // Same quiet response for hits and misses until the host reveals the score.
+            case 'feud_final_answer': return this.commit(() => this.finalAnswer(p.player, p.slot, p.answer), { cue: 'entry' });
             case 'feud_final_show': return this.commit(() => this.finalShow(p.player, p.slot, p.level));
-            case 'feud_final_stage': return this.commit(() => this.finalStage(p.stage));
+            case 'feud_final_stage': return this.commit(() => this.finalStage(p.stage), { cue: 'question' });
             case 'feud_final_end': return this.commit(() => this.finalEnd());
-            case 'feud_final_cancel': return this.commit(() => this.finalCancel());
+            case 'feud_final_cancel': return this.commit(() => this.finalCancel(), { cue: 'reset' });
 
             // ---- presentation and settings (not undoable)
             case 'feud_set_splash': return this.commit(() => this.setSplash(!!p.on), { undoable: false });
-            case 'feud_show_question': return this.commit(() => this.showQuestion(!!p.on), { undoable: false });
+            case 'feud_show_question': return this.commit(() => this.showQuestion(!!p.on), { undoable: false, cue: p.on ? 'question' : 'whoosh' });
             case 'feud_set_music': return this.commit(() => this.setSetting('music', !!p.on), { undoable: false });
             case 'feud_set_volume': return this.commit(() => this.setSetting('volume', clamp(Number(p.volume) || 0, 0, 1)), { undoable: false });
             case 'feud_set_music_volume': return this.commit(() => this.setSetting('musicVolume', clamp(Number(p.volume) || 0, 0, 1)), { undoable: false });
@@ -351,10 +352,12 @@ class FeudGame {
     }
 
     // Runs a mutation; a mutation returns false when nothing changed.
-    commit(fn, { undoable = true } = {}) {
+    commit(fn, { undoable = true, cue } = {}) {
         const before = undoable ? clone(this.s) : null;
         const changed = fn();
         if (changed === false) return;
+        // Emit once for an accepted action. Reconnects and state refreshes stay silent.
+        if (cue) this.emitSound(cue, cue === 'turn' ? { team: this.s.activeTeam } : {});
         if (before) {
             this.history.push(before);
             if (this.history.length > HISTORY_LIMIT) this.history.shift();
@@ -370,6 +373,7 @@ class FeudGame {
         this.s = { ...prev, ...keep };
         this.validate();
         this.stopTimer(false);
+        this.emitSound('reset');
         this.broadcastState({ undone: true });
     }
 
@@ -724,6 +728,7 @@ class FeudGame {
         const target = this.s.settings.finalTarget;
         const before = this.finalTotal();
         sl[key].shown = lv;
+        if (lv === 0) this.emitSound('reset');
         if (lv === 1) this.emitSound('final_reveal', { player: key === 'p2' ? 2 : 1, slot });
         if (lv === 2) this.emitSound('final_points', { player: key === 'p2' ? 2 : 1, slot, points: this.finalPoints(sl, key) });
         const total = this.finalTotal();
@@ -763,12 +768,11 @@ class FeudGame {
         const changed = this.s.splash !== on;
         this.s.splash = on;
         this.s.splashAuto = !!(on && autoHideMs);
+        if (changed || autoHideMs) this.emitSound(on ? 'whoosh' : this.s.phase === 'final' ? 'final' : 'round');
         if (on) this.s.questionShown = false;
         if (on && autoHideMs) {
             this.splashTimer = setTimeout(() => {
-                this.splashTimer = null;
-                this.s.splash = false;
-                this.s.splashAuto = false;
+                this.setSplash(false);
                 this.broadcastState();
             }, autoHideMs);
         }
@@ -811,6 +815,7 @@ class FeudGame {
         const durationMs = sec * 1000;
         const endsAt = Date.now() + durationMs;
         this.timer = { running: true, durationMs, endsAt };
+        this.emitSound('timer');
         this.timerTimeout = setTimeout(() => {
             this.timerTimeout = null;
             this.timer = { running: false, durationMs, endsAt, done: true };
@@ -826,13 +831,17 @@ class FeudGame {
     }
 
     stopTimer(broadcast = true) {
+        const wasRunning = this.timer.running;
         const wasActive = this.timer.running || this.timer.done;
         clearTimeout(this.timerTimeout);
         clearTimeout(this.timerDoneTimeout);
         this.timerTimeout = null;
         this.timerDoneTimeout = null;
         this.timer = { running: false, durationMs: 0, endsAt: 0 };
-        if (broadcast && wasActive) this.broadcastState();
+        if (broadcast && wasActive) {
+            if (wasRunning) this.emitSound('stop');
+            this.broadcastState();
+        }
     }
 
     emitSound(sound, extra = {}) {

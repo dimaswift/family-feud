@@ -1,7 +1,7 @@
 {
-  "name": "narodny-otvet",
+  "name": "100-k-odnomu",
   "version": "1.0.0",
-  "description": "Народный ответ — командная игра-опрос на большом экране (Windows)",
+  "description": "100 к Одному — командная игра-опрос на большом экране (Windows)",
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js"

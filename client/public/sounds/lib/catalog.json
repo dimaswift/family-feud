@@ -1,0 +1,710 @@
+{
+ "version": 2,
+ "source": "100 к Одному · студийная группа. Аранжировки из аудиозаписей SampleRadar (MusicRadar). Зал и дополнительные эффекты — Mixkit. Источники в /sounds/README.txt.",
+ "slots": {
+  "music-theme": {
+   "label": "Заставка и начало игры",
+   "group": "Музыка",
+   "kind": "music",
+   "default": "on-air",
+   "candidates": [
+    {
+     "id": "on-air",
+     "title": "В эфире",
+     "file": "music-theme/on-air.mp3",
+     "seconds": 146.286,
+     "seamless": true
+    },
+    {
+     "id": "encore",
+     "title": "На бис",
+     "file": "music-victory/encore.mp3",
+     "seconds": 96.0,
+     "seamless": true
+    },
+    {
+     "id": "afterhours",
+     "title": "Вечерняя смена",
+     "file": "music-round/afterhours.mp3",
+     "seconds": 180.706,
+     "seamless": true
+    }
+   ]
+  },
+  "music-round": {
+   "label": "Фон во время раунда",
+   "group": "Музыка",
+   "kind": "music",
+   "default": "velvet",
+   "candidates": [
+    {
+     "id": "velvet",
+     "title": "Бархатный зал",
+     "file": "music-round/velvet.mp3",
+     "seconds": 218.571,
+     "seamless": true
+    },
+    {
+     "id": "afterhours",
+     "title": "Вечерняя смена",
+     "file": "music-round/afterhours.mp3",
+     "seconds": 180.706,
+     "seamless": true
+    },
+    {
+     "id": "on-air",
+     "title": "В эфире",
+     "file": "music-theme/on-air.mp3",
+     "seconds": 146.286,
+     "seamless": true
+    }
+   ]
+  },
+  "music-final": {
+   "label": "Финал",
+   "group": "Музыка",
+   "kind": "music",
+   "default": "on-the-wire",
+   "candidates": [
+    {
+     "id": "on-the-wire",
+     "title": "На грани",
+     "file": "music-final/on-the-wire.mp3",
+     "seconds": 141.474,
+     "seamless": true
+    },
+    {
+     "id": "afterhours",
+     "title": "Вечерняя смена",
+     "file": "music-round/afterhours.mp3",
+     "seconds": 180.706,
+     "seamless": true
+    }
+   ]
+  },
+  "music-victory": {
+   "label": "Итоги и победа",
+   "group": "Музыка",
+   "kind": "music",
+   "default": "encore",
+   "candidates": [
+    {
+     "id": "encore",
+     "title": "На бис",
+     "file": "music-victory/encore.mp3",
+     "seconds": 96.0,
+     "seamless": true
+    },
+    {
+     "id": "on-air",
+     "title": "В эфире",
+     "file": "music-theme/on-air.mp3",
+     "seconds": 146.286,
+     "seamless": true
+    }
+   ]
+  },
+  "round": {
+   "label": "Новый раунд",
+   "group": "Раунд",
+   "kind": "sfx",
+   "default": "band-round",
+   "candidates": [
+    {
+     "id": "band-round",
+     "title": "Выход группы",
+     "file": "band/round.mp3",
+     "seconds": 2.48
+    }
+   ]
+  },
+  "whoosh": {
+   "label": "Поворот табло",
+   "group": "Раунд",
+   "kind": "sfx",
+   "default": "band-whoosh",
+   "candidates": [
+    {
+     "id": "band-whoosh",
+     "title": "Шорох тарелок",
+     "file": "band/whoosh.mp3",
+     "seconds": 0.89
+    },
+    {
+     "id": "mixkit-1492",
+     "title": "Cinematic whoosh fast transition",
+     "file": "whoosh/1492.mp3",
+     "seconds": 1.33,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/1492/1492-preview.mp3",
+     "ru": "Кинематографичный свист"
+    },
+    {
+     "id": "mixkit-1489",
+     "title": "Air woosh",
+     "file": "whoosh/1489.mp3",
+     "seconds": 2.26,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/1489/1489-preview.mp3",
+     "ru": "Порыв воздуха"
+    },
+    {
+     "id": "mixkit-1493",
+     "title": "Swirling whoosh",
+     "file": "whoosh/1493.mp3",
+     "seconds": 2.41,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/1493/1493-preview.mp3",
+     "ru": "Закручивающийся свист"
+    },
+    {
+     "id": "mixkit-1490",
+     "title": "Fast whoosh transition",
+     "file": "whoosh/1490.mp3",
+     "seconds": 1.76,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/1490/1490-preview.mp3",
+     "ru": "Быстрый свист"
+    }
+   ]
+  },
+  "question": {
+   "label": "Появление вопроса",
+   "group": "Раунд",
+   "kind": "sfx",
+   "default": "band-question",
+   "candidates": [
+    {
+     "id": "band-question",
+     "title": "Вопрос на сцене",
+     "file": "band/question.mp3",
+     "seconds": 1.15
+    }
+   ]
+  },
+  "ready": {
+   "label": "Капитаны готовы",
+   "group": "Розыгрыш",
+   "kind": "sfx",
+   "default": "band-ready",
+   "candidates": [
+    {
+     "id": "band-ready",
+     "title": "Счёт палочками",
+     "file": "band/ready.mp3",
+     "seconds": 0.94
+    }
+   ]
+  },
+  "go": {
+   "label": "Старт",
+   "group": "Розыгрыш",
+   "kind": "sfx",
+   "default": "band-go",
+   "candidates": [
+    {
+     "id": "band-go",
+     "title": "Удар и гитара",
+     "file": "band/go.mp3",
+     "seconds": 0.94
+    }
+   ]
+  },
+  "turn": {
+   "label": "Ход первой команды",
+   "group": "Розыгрыш",
+   "kind": "sfx",
+   "default": "band-turn",
+   "candidates": [
+    {
+     "id": "band-turn",
+     "title": "Гитарный акцент до",
+     "file": "band/turn.mp3",
+     "seconds": 1.15
+    }
+   ]
+  },
+  "turn-blue": {
+   "label": "Ход второй команды",
+   "group": "Розыгрыш",
+   "kind": "sfx",
+   "default": "band-turn-blue",
+   "candidates": [
+    {
+     "id": "band-turn-blue",
+     "title": "Гитарный акцент ре",
+     "file": "band/turn-blue.mp3",
+     "seconds": 1.15
+    }
+   ]
+  },
+  "false-start": {
+   "label": "Фальстарт",
+   "group": "Розыгрыш",
+   "kind": "sfx",
+   "default": "band-false-start",
+   "candidates": [
+    {
+     "id": "band-false-start",
+     "title": "Бас с остановкой",
+     "file": "band/false-start.mp3",
+     "seconds": 0.94
+    }
+   ]
+  },
+  "duel": {
+   "label": "Розыгрыш выигран",
+   "group": "Розыгрыш",
+   "kind": "sfx",
+   "default": "band-duel",
+   "candidates": [
+    {
+     "id": "band-duel",
+     "title": "Подхват всей группы",
+     "file": "band/duel.mp3",
+     "seconds": 1.64
+    }
+   ]
+  },
+  "again": {
+   "label": "Смена капитанов",
+   "group": "Розыгрыш",
+   "kind": "sfx",
+   "default": "band-again",
+   "candidates": [
+    {
+     "id": "band-again",
+     "title": "Двойной ответ гитар",
+     "file": "band/again.mp3",
+     "seconds": 0.94
+    }
+   ]
+  },
+  "ding": {
+   "label": "Правильный ответ",
+   "group": "Раунд",
+   "kind": "sfx",
+   "default": "band-ding-auto",
+   "candidates": [
+    {
+     "id": "band-ding-auto",
+     "title": "Чередовать фразы группы",
+     "file": "band/ding.mp3",
+     "seconds": 1.1,
+     "takes": [
+      "band-ding",
+      "band-ding-b",
+      "band-ding-c"
+     ]
+    },
+    {
+     "id": "band-ding",
+     "title": "Гитара и клавиши",
+     "file": "band/ding.mp3",
+     "seconds": 1.1
+    },
+    {
+     "id": "band-ding-b",
+     "title": "Открытый аккорд",
+     "file": "band/ding-b.mp3",
+     "seconds": 1.1
+    },
+    {
+     "id": "band-ding-c",
+     "title": "Двойной акцент",
+     "file": "band/ding-c.mp3",
+     "seconds": 1.1
+    }
+   ]
+  },
+  "reveal": {
+   "label": "Ответ без очков",
+   "group": "Раунд",
+   "kind": "sfx",
+   "default": "band-reveal",
+   "candidates": [
+    {
+     "id": "band-reveal",
+     "title": "Чистая гитара",
+     "file": "band/reveal.mp3",
+     "seconds": 0.83
+    }
+   ]
+  },
+  "strike": {
+   "label": "Промах",
+   "group": "Раунд",
+   "kind": "sfx",
+   "default": "band-strike-auto",
+   "candidates": [
+    {
+     "id": "band-strike-auto",
+     "title": "Чередовать фразы группы",
+     "file": "band/strike.mp3",
+     "seconds": 1.0,
+     "takes": [
+      "band-strike",
+      "band-strike-b"
+     ]
+    },
+    {
+     "id": "band-strike",
+     "title": "Бас и том",
+     "file": "band/strike.mp3",
+     "seconds": 1.0
+    },
+    {
+     "id": "band-strike-b",
+     "title": "Бас и приглушённая гитара",
+     "file": "band/strike-b.mp3",
+     "seconds": 1.0
+    }
+   ]
+  },
+  "triple": {
+   "label": "Третий промах",
+   "group": "Раунд",
+   "kind": "sfx",
+   "default": "band-triple",
+   "candidates": [
+    {
+     "id": "band-triple",
+     "title": "Три удара вниз",
+     "file": "band/triple.mp3",
+     "seconds": 1.22
+    }
+   ]
+  },
+  "steal": {
+   "label": "Перехват",
+   "group": "Раунд",
+   "kind": "sfx",
+   "default": "band-steal",
+   "candidates": [
+    {
+     "id": "band-steal",
+     "title": "Переход на томах",
+     "file": "band/steal.mp3",
+     "seconds": 1.97
+    },
+    {
+     "id": "mixkit-227",
+     "title": "Ominous drums",
+     "file": "steal/227.mp3",
+     "seconds": 4.09,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/227/227-preview.mp3",
+     "ru": "Зловещие барабаны"
+    },
+    {
+     "id": "mixkit-228",
+     "title": "Ominous drums appear",
+     "file": "steal/228.mp3",
+     "seconds": 3.02,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/228/228-preview.mp3",
+     "ru": "Нарастающие барабаны"
+    },
+    {
+     "id": "mixkit-577",
+     "title": "Tension and suspense drum roll",
+     "file": "steal/577.mp3",
+     "seconds": 5,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/577/577-preview.mp3",
+     "ru": "Напряжённая дробь"
+    }
+   ]
+  },
+  "award": {
+   "label": "Банк уходит команде",
+   "group": "Раунд",
+   "kind": "sfx",
+   "default": "band-award",
+   "candidates": [
+    {
+     "id": "band-award",
+     "title": "Бас, орган и гитара",
+     "file": "band/award.mp3",
+     "seconds": 2.54
+    }
+   ]
+  },
+  "applause": {
+   "label": "Аплодисменты зала",
+   "group": "Раунд",
+   "kind": "sfx",
+   "default": "mixkit-485",
+   "candidates": [
+    {
+     "id": "mixkit-485",
+     "title": "Medium size crowd applause",
+     "file": "applause/485.mp3",
+     "seconds": 7,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/485/485-preview.mp3",
+     "ru": "Аплодисменты зала"
+    },
+    {
+     "id": "mixkit-502",
+     "title": "Auditorium moderate applause and cheering",
+     "file": "applause/502.mp3",
+     "seconds": 7,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/502/502-preview.mp3",
+     "ru": "Аплодисменты и крики"
+    },
+    {
+     "id": "mixkit-518",
+     "title": "Small group cheer and applause",
+     "file": "applause/518.mp3",
+     "seconds": 7,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/518/518-preview.mp3",
+     "ru": "Небольшая группа хлопает"
+    },
+    {
+     "id": "mixkit-476",
+     "title": "Conference audience clapping strongly",
+     "file": "applause/476.mp3",
+     "seconds": 7,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/476/476-preview.mp3",
+     "ru": "Бурные аплодисменты"
+    }
+   ]
+  },
+  "reset": {
+   "label": "Отмена и исправление",
+   "group": "Раунд",
+   "kind": "sfx",
+   "default": "band-reset",
+   "candidates": [
+    {
+     "id": "band-reset",
+     "title": "Тихий удар",
+     "file": "band/reset.mp3",
+     "seconds": 0.45
+    }
+   ]
+  },
+  "timer": {
+   "label": "Старт таймера",
+   "group": "Таймер",
+   "kind": "sfx",
+   "default": "band-timer",
+   "candidates": [
+    {
+     "id": "band-timer",
+     "title": "Вступление ударных",
+     "file": "band/timer.mp3",
+     "seconds": 0.94
+    }
+   ]
+  },
+  "tick": {
+   "label": "Последние секунды",
+   "group": "Таймер",
+   "kind": "sfx",
+   "default": "band-tick",
+   "candidates": [
+    {
+     "id": "band-tick",
+     "title": "Закрытый хай-хэт",
+     "file": "band/tick.mp3",
+     "seconds": 0.45
+    },
+    {
+     "id": "mixkit-1061",
+     "title": "Clock ticker single",
+     "file": "tick/1061.mp3",
+     "seconds": 0.68,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/1061/1061-preview.mp3",
+     "ru": "Тик часов"
+    }
+   ]
+  },
+  "stop": {
+   "label": "Остановка таймера",
+   "group": "Таймер",
+   "kind": "sfx",
+   "default": "band-stop",
+   "candidates": [
+    {
+     "id": "band-stop",
+     "title": "Короткий стоп",
+     "file": "band/stop.mp3",
+     "seconds": 0.45
+    }
+   ]
+  },
+  "timeup": {
+   "label": "Время вышло",
+   "group": "Таймер",
+   "kind": "sfx",
+   "default": "band-timeup",
+   "candidates": [
+    {
+     "id": "band-timeup",
+     "title": "Общий удар",
+     "file": "band/timeup.mp3",
+     "seconds": 1.49
+    }
+   ]
+  },
+  "final": {
+   "label": "Начало финала",
+   "group": "Финал",
+   "kind": "sfx",
+   "default": "band-final",
+   "candidates": [
+    {
+     "id": "band-final",
+     "title": "Вступление в миноре",
+     "file": "band/final.mp3",
+     "seconds": 2.89
+    }
+   ]
+  },
+  "entry": {
+   "label": "Запись скрытого ответа",
+   "group": "Финал",
+   "kind": "sfx",
+   "default": "band-entry",
+   "candidates": [
+    {
+     "id": "band-entry",
+     "title": "Тихий шейкер",
+     "file": "band/entry.mp3",
+     "seconds": 0.45
+    }
+   ]
+  },
+  "final-reveal": {
+   "label": "Ответ открыт",
+   "group": "Финал",
+   "kind": "sfx",
+   "default": "band-final-reveal",
+   "candidates": [
+    {
+     "id": "band-final-reveal",
+     "title": "Электрогитара с эхом",
+     "file": "band/final-reveal.mp3",
+     "seconds": 0.83
+    }
+   ]
+  },
+  "final-points": {
+   "label": "Очки открыты",
+   "group": "Финал",
+   "kind": "sfx",
+   "default": "band-final-points-auto",
+   "candidates": [
+    {
+     "id": "band-final-points-auto",
+     "title": "Чередовать фразы группы",
+     "file": "band/final-points.mp3",
+     "seconds": 1.15,
+     "takes": [
+      "band-final-points",
+      "band-final-points-b"
+     ]
+    },
+    {
+     "id": "band-final-points",
+     "title": "Малый акцент",
+     "file": "band/final-points.mp3",
+     "seconds": 1.15
+    },
+    {
+     "id": "band-final-points-b",
+     "title": "Большой акцент",
+     "file": "band/final-points-b.mp3",
+     "seconds": 1.15
+    }
+   ]
+  },
+  "repeat": {
+   "label": "Повтор ответа",
+   "group": "Финал",
+   "kind": "sfx",
+   "default": "band-repeat",
+   "candidates": [
+    {
+     "id": "band-repeat",
+     "title": "Две гитарные ноты",
+     "file": "band/repeat.mp3",
+     "seconds": 0.94
+    }
+   ]
+  },
+  "drumroll": {
+   "label": "Барабанная дробь перед итогами",
+   "group": "Победа",
+   "kind": "sfx",
+   "default": "band-roll",
+   "candidates": [
+    {
+     "id": "band-roll",
+     "title": "Разгон группы",
+     "file": "band/roll.mp3",
+     "seconds": 3.65,
+     "hit": 3
+    },
+    {
+     "id": "mixkit-566",
+     "title": "Drum Roll",
+     "file": "drumroll/566.mp3",
+     "seconds": 5.94,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/566/566-preview.mp3",
+     "hit": 3,
+     "ru": "Барабанная дробь"
+    },
+    {
+     "id": "mixkit-577",
+     "title": "Tension and suspense drum roll",
+     "file": "drumroll/577.mp3",
+     "seconds": 8,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/577/577-preview.mp3",
+     "hit": 5.25,
+     "ru": "Напряжённая дробь"
+    }
+   ]
+  },
+  "win": {
+   "label": "Объявление победителя",
+   "group": "Победа",
+   "kind": "sfx",
+   "default": "band-win",
+   "candidates": [
+    {
+     "id": "band-win",
+     "title": "Финальный аккорд группы",
+     "file": "band/win.mp3",
+     "seconds": 4.26
+    }
+   ]
+  },
+  "cheer": {
+   "label": "Ликование зала",
+   "group": "Победа",
+   "kind": "sfx",
+   "default": "mixkit-462",
+   "candidates": [
+    {
+     "id": "mixkit-462",
+     "title": "Huge crowd cheering victory",
+     "file": "cheer/462.mp3",
+     "seconds": 9,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/462/462-preview.mp3",
+     "ru": "Огромная толпа ликует"
+    },
+    {
+     "id": "mixkit-610",
+     "title": "Cheering crowd loud whistle",
+     "file": "cheer/610.mp3",
+     "seconds": 9,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/610/610-preview.mp3",
+     "ru": "Толпа со свистом"
+    },
+    {
+     "id": "mixkit-3022",
+     "title": "Stadium joy shouting crowd",
+     "file": "cheer/3022.mp3",
+     "seconds": 9,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/3022/3022-preview.mp3",
+     "ru": "Стадион радуется"
+    }
+   ]
+  }
+ }
+}

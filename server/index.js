@@ -16,9 +16,9 @@ app.use(express.json({ limit: '2mb' }));
 
 // The built client (cd client && npm run build)
 const clientBuildPath = path.join(__dirname, '../client/dist');
-// index: false: every page goes through sendPage() below, which adds the buzzers' script
+// index: false: every page goes through sendPage() below, which adds the host rules
 app.use(express.static(clientBuildPath, { redirect: false, index: false }));   // /sounds is a page, not the folder
-// The turn contest on the board and the remote (server/overlay/buzzers.js), kept out of client/dist
+// Rules for the host menu
 app.use('/buzzers', express.static(path.join(__dirname, 'overlay')));
 
 // Sounds: the library shipped with the game (client/dist/sounds/lib, catalog.json) plus
@@ -105,8 +105,8 @@ io.on('connection', (socket) => {
 });
 
 // Client-side routing: every other URL gets the React app
-// The page of the built client, with the buzzers' script added (re-read when the build changes)
-const OVERLAY_TAGS = '<script src="/socket.io/socket.io.js" defer></script><script src="/buzzers/buzzers.js" defer></script><script src="/buzzers/rules.js" defer></script>';
+// The page of the built client, with the host rules added (re-read when the build changes)
+const OVERLAY_TAGS = '<script src="/buzzers/rules.js" defer></script>';
 let pageCache = { mtimeMs: 0, html: '' };
 function sendPage(res) {
     const file = path.join(clientBuildPath, 'index.html');
@@ -152,7 +152,7 @@ function startServer(preferredPort) {
                 console.log(`
   ################################################
   #                                              #
-  #   Народный ответ — сервер игры               #
+  #   100 к Одному — сервер игры                 #
   #                                              #
   #   Board:  http://localhost:${p}              #
   #   Remote: http://<ip>:${p}/control           #

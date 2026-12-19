@@ -55,7 +55,7 @@ class Buzzers {
             return;
         }
         const { TapRaceClient } = await import('./vendor/tap-race-client.mjs');
-        this.attach(new TapRaceClient(this.url, { name: 'Народный ответ' }));
+        this.attach(new TapRaceClient(this.url, { name: '100 к Одному' }));
         console.log(`[buzzers] Looking for tap-race at ${this.url} (${this.devices.team1} = team1, ${this.devices.team2} = team2)`);
     }
 
