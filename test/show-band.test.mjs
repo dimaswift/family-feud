@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
+import { EventEmitter } from 'node:events';
 import FeudGame from '../server/FeudGame.js';
 import ShowBand from '../client/src/utils/ShowBand.js';
 import manager from '../client/src/utils/SoundManager.js';
@@ -14,24 +15,38 @@ class TestGame extends FeudGame {
     scheduleSave() {}
 }
 
+function recording(slot) {
+    const group = catalog.slots[slot];
+    const find = id => group.candidates.find(c => c.id === id);
+    const chosen = find(group.default);
+    return chosen.takes ? find(chosen.takes[0]) : chosen;
+}
+
 function setup(t) {
     const calls = [];
     const audio = {
         holds: 0,
-        setChoices() {}, setVolume() {}, setMusic() {}, dipMusic() {},
+        volume: 0.7,
+        setVolume(value) { this.volume = value; },
+        setChoices() {}, setMusic() {}, beatDelay() { return 0; },
+        dipMusic(value, seconds) { this.dip = { value, seconds }; },
+        cancelDip() { this.dip = null; },
         setDuck(value) { this.duck = value; },
         setScene(scene) { this.scene = scene; },
         holdMusic() { this.holds++; },
         releaseMusic() { this.holds--; },
         play(slot, opts) {
             assert.ok(catalog.slots[slot], slot);
-            const call = { slot, ...opts, stop() { this.stopped = true; } };
+            const { seconds, segue } = recording(slot);
+            const call = {
+                slot, ...opts, duration: seconds, segue,
+                stop(fade, wait = 0) { this.stopped = true; this.wait = wait; }
+            };
             calls.push(call);
             return call;
         },
-        duration() { return 1; },
         ready() { return true; },
-        hitTime() { return 3; }
+        hitTime(slot) { return recording(slot).hit; }
     };
     const band = new ShowBand(audio);
     const game = new TestGame({ emit(type, payload) {
@@ -60,9 +75,17 @@ test('all catalog entries, default tracks and alternate takes ship in the build'
         }
     }
     manager.catalog = catalog;
-    const takes = Array.from({ length: 4 }, () => manager._nextTake('ding'));
-    assert.equal(new Set(takes).size, 3);
-    assert.equal(takes[0], takes[3]);
+    const takes = Array.from({ length: 6 }, () => manager._nextTake('ding'));
+    assert.equal(new Set(takes.map(take => take.url)).size, 6);
+    assert.ok(takes.every(take => take.seconds > 3 && take.bpm === 120));
+    assert.equal(takes[0], manager._nextTake('ding'));
+    assert.ok(recording('award').seconds >= 8);
+    assert.ok(recording('win').seconds >= 24);
+    for (const slot of ['music-round', 'music-final']) {
+        assert.equal(recording(slot).bpm, 120);
+        assert.equal(recording(slot).seconds % 2, 0);
+        assert.ok(recording(slot).seamless);
+    }
     manager.setChoices({ ding: 'band-ding-b', 'music-theme': 'mixkit-943' });
     assert.equal(manager._nextTake('ding'), takes[1]);
     assert.equal(manager._nextTake('ding'), takes[1]);
@@ -105,7 +128,8 @@ test('a failed steal pays after the cross and cancels any pending drum fill', t 
     act('steal_result', { success: false });
     assert.deepEqual(slots().slice(-5), ['triple', 'steal', 'strike', 'award', 'applause']);
     assert.ok(calls.at(-4).stopped);
-    assert.equal(calls.at(-2).delay, 1.2);
+    assert.ok(calls.at(-2).delay > 1.3 && calls.at(-2).delay <= 1.5);
+    assert.ok(calls.at(-3).wait > 1.2);
 });
 
 test('hidden final answers sound identical and leaving the podium cancels the celebration', t => {
@@ -123,8 +147,86 @@ test('hidden final answers sound identical and leaving the podium cancels the ce
     assert.deepEqual(slots().slice(-3), ['stop', 'final-reveal', 'final-points']);
     act('show_results');
     assert.equal(audio.holds, 1);
-    assert.equal(calls.at(-2).delay, 3);
+    assert.equal(calls.at(-2).delay, recording('drumroll').hit);
     act('back_to_game');
     assert.equal(audio.holds, 0);
     assert.ok(calls.at(-2).stopped);
+});
+
+test('a take owns its actual length, and only matching backing tracks quantize the answer', () => {
+    const s = new manager.constructor();
+    s.catalog = catalog;
+    s.scene = 'round';
+    const el = { readyState: 4, currentTime: 9.11 };
+    s.track = { voices: new Set([{ el }]) };
+    assert.ok(Math.abs(s.beatDelay('ding') - 0.14) < 0.001);
+    el.currentTime = 0.01;
+    assert.equal(s.beatDelay('ding'), 0);
+    el.currentTime = 8.15;
+    s.setChoices({ 'music-round': 'afterhours' });
+    assert.equal(s.beatDelay('ding'), 0);
+    const durations = Array.from({ length: 6 }, () => s.play('ding').duration);
+    assert.deepEqual(durations, catalog.slots.ding.candidates.filter(c => !c.takes).map(c => c.seconds));
+});
+
+test('the payout continues through unscored reveals, undo brings the backing track back', t => {
+    const { audio, band, calls } = setup(t);
+    audio.beatDelay = () => 0.13;
+    band.event({ sound: 'ding' });
+    const data = band.event({ sound: 'award' });
+    assert.ok(data.awardAt > 2 && data.awardAt <= 2.13);
+    assert.ok(audio.dip.seconds > 10);
+    const award = calls.at(-2);
+    band.event({ sound: 'entry' });
+    band.event({ sound: 'reveal_all' });
+    assert.ok(!award.stopped);
+    band.event({ sound: 'reset' });
+    assert.equal(award.wait, 0);
+    assert.equal(audio.dip, null);
+});
+
+test('scoring the final and opening results is a single uninterrupted number', t => {
+    const { act, game, calls, audio, slots } = setup(t);
+    act('final_start', { team: 'team1' });
+    act('set_splash', { on: false });
+    act('set_final_option', { key: 'finalTarget', value: 10 });
+    act('final_answer', { player: 1, slot: 0, answer: 0 });
+    act('final_show', { player: 1, slot: 0, level: 2 });
+    assert.ok(game.s.final.won);
+    assert.deepEqual(slots().slice(-3), ['final-points', 'win', 'cheer']);
+    const win = calls.at(-2);
+    assert.ok(win.delay > 1.85 && win.delay <= 2);
+    act('show_results');
+    game.broadcastState();
+    assert.equal(slots().filter(slot => slot === 'win').length, 1);
+    assert.ok(!slots().includes('drumroll'));
+    assert.ok(!win.stopped);
+    assert.equal(audio.holds, 1);
+    act('new_game');
+    assert.ok(win.stopped);
+    assert.equal(audio.holds, 0);
+    assert.equal(audio.scene, 'theme');
+});
+
+test('muting the band leaves the background playing through a celebration', t => {
+    const { act, audio } = setup(t);
+    act('set_volume', { volume: 0 });
+    act('reveal_card', { cardIndex: 0 });
+    assert.equal(audio.dip, null);
+    act('show_results');
+    assert.equal(audio.holds, 0);
+    assert.equal(audio.scene, 'victory');
+});
+
+test('a second remote can take over a preview without the first remote stopping it', () => {
+    const calls = [];
+    const game = new TestGame({ emit: type => calls.push(type) });
+    const a = new EventEmitter(), b = new EventEmitter();
+    const start = { type: 'feud_preview_sound', payload: { slot: 'win', id: 'band-win' } };
+    game.handleInput(a, start);
+    game.handleInput(b, start);
+    a.emit('disconnect');
+    game.handleInput(a, { type: 'feud_stop_preview' });
+    b.emit('disconnect');
+    assert.deepEqual(calls, ['feud_preview', 'feud_preview', 'feud_preview_stop']);
 });

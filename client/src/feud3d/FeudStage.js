@@ -1435,7 +1435,7 @@ export class FeudStage {
                 this._startFx(2, 0);
                 break;
             case 'final_win':
-                this._later(1.0, () => this._celebrate(6, this.state?.teams?.[this.state.final?.team]?.color), 'celebrate');
+                this._later(data.celebrateAt ?? 1, () => this._celebrate(6, this.state?.teams?.[this.state.final?.team]?.color), 'celebrate');
                 break;
             case 'results': {
                 const w = data.winner && this.state?.teams?.[data.winner];

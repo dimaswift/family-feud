@@ -1,6 +1,6 @@
 {
- "version": 2,
- "source": "100 к Одному · студийная группа. Аранжировки из аудиозаписей SampleRadar (MusicRadar). Зал и дополнительные эффекты — Mixkit. Источники в /sounds/README.txt.",
+ "version": 3,
+ "source": "100 к Одному · студийная группа. Аранжировки из записей SampleRadar и Versilian Studios. Зал и дополнительные эффекты — Mixkit. Источники в /sounds/README.txt.",
  "slots": {
   "music-theme": {
    "label": "Заставка и начало игры",
@@ -20,7 +20,8 @@
      "title": "На бис",
      "file": "music-victory/encore.mp3",
      "seconds": 96.0,
-     "seamless": true
+     "seamless": true,
+     "bpm": 120
     },
     {
      "id": "afterhours",
@@ -35,8 +36,16 @@
    "label": "Фон во время раунда",
    "group": "Музыка",
    "kind": "music",
-   "default": "velvet",
+   "default": "studio-floor",
    "candidates": [
+    {
+     "id": "studio-floor",
+     "title": "В студии",
+     "file": "music-round/studio-floor.mp3",
+     "seconds": 128.0,
+     "seamless": true,
+     "bpm": 120
+    },
     {
      "id": "velvet",
      "title": "Бархатный зал",
@@ -64,8 +73,16 @@
    "label": "Финал",
    "group": "Музыка",
    "kind": "music",
-   "default": "on-the-wire",
+   "default": "last-card",
    "candidates": [
+    {
+     "id": "last-card",
+     "title": "Последняя карта",
+     "file": "music-final/last-card.mp3",
+     "seconds": 112.0,
+     "seamless": true,
+     "bpm": 120
+    },
     {
      "id": "on-the-wire",
      "title": "На грани",
@@ -93,7 +110,8 @@
      "title": "На бис",
      "file": "music-victory/encore.mp3",
      "seconds": 96.0,
-     "seamless": true
+     "seamless": true,
+     "bpm": 120
     },
     {
      "id": "on-air",
@@ -114,7 +132,8 @@
      "id": "band-round",
      "title": "Выход группы",
      "file": "band/round.mp3",
-     "seconds": 2.48
+     "seconds": 5.67,
+     "bpm": 120
     }
    ]
   },
@@ -172,9 +191,10 @@
    "candidates": [
     {
      "id": "band-question",
-     "title": "Вопрос на сцене",
+     "title": "Вопрос на гитаре",
      "file": "band/question.mp3",
-     "seconds": 1.15
+     "seconds": 3.3,
+     "bpm": 120
     }
    ]
   },
@@ -214,9 +234,10 @@
    "candidates": [
     {
      "id": "band-turn",
-     "title": "Гитарный акцент до",
+     "title": "Гитарный рифф",
      "file": "band/turn.mp3",
-     "seconds": 1.15
+     "seconds": 3.38,
+     "bpm": 120
     }
    ]
   },
@@ -228,9 +249,10 @@
    "candidates": [
     {
      "id": "band-turn-blue",
-     "title": "Гитарный акцент ре",
+     "title": "Орган и трубы",
      "file": "band/turn-blue.mp3",
-     "seconds": 1.15
+     "seconds": 3.45,
+     "bpm": 120
     }
    ]
   },
@@ -256,9 +278,10 @@
    "candidates": [
     {
      "id": "band-duel",
-     "title": "Подхват всей группы",
+     "title": "Дуэль за нами",
      "file": "band/duel.mp3",
-     "seconds": 1.64
+     "seconds": 3.77,
+     "bpm": 120
     }
    ]
   },
@@ -270,9 +293,10 @@
    "candidates": [
     {
      "id": "band-again",
-     "title": "Двойной ответ гитар",
+     "title": "Ещё по разу",
      "file": "band/again.mp3",
-     "seconds": 0.94
+     "seconds": 2.69,
+     "bpm": 120
     }
    ]
   },
@@ -286,30 +310,64 @@
      "id": "band-ding-auto",
      "title": "Чередовать фразы группы",
      "file": "band/ding.mp3",
-     "seconds": 1.1,
+     "seconds": 3.7,
      "takes": [
       "band-ding",
       "band-ding-b",
-      "band-ding-c"
-     ]
+      "band-ding-c",
+      "band-ding-d",
+      "band-ding-e",
+      "band-ding-f"
+     ],
+     "bpm": 120
     },
     {
      "id": "band-ding",
-     "title": "Гитара и клавиши",
+     "title": "Духовые в три голоса",
      "file": "band/ding.mp3",
-     "seconds": 1.1
+     "seconds": 3.7,
+     "bpm": 120,
+     "segue": 2
     },
     {
      "id": "band-ding-b",
-     "title": "Открытый аккорд",
+     "title": "Ответ гитариста",
      "file": "band/ding-b.mp3",
-     "seconds": 1.1
+     "seconds": 4.0,
+     "bpm": 120,
+     "segue": 2
     },
     {
      "id": "band-ding-c",
-     "title": "Двойной акцент",
+     "title": "Трубы и орган",
      "file": "band/ding-c.mp3",
-     "seconds": 1.1
+     "seconds": 5.45,
+     "bpm": 120,
+     "segue": 2
+    },
+    {
+     "id": "band-ding-d",
+     "title": "Соло тромбона",
+     "file": "band/ding-d.mp3",
+     "seconds": 3.575,
+     "bpm": 120,
+     "segue": 2
+    },
+    {
+     "id": "band-ding-e",
+     "title": "Перекличка духовых",
+     "file": "band/ding-e.mp3",
+     "seconds": 4.2,
+     "bpm": 120,
+     "segue": 2
+    },
+    {
+     "id": "band-ding-f",
+     "title": "Гитарный подхват",
+     "file": "band/ding-f.mp3",
+     "seconds": 5.7,
+     "bpm": 120,
+     "segue": 2
     }
    ]
   },
@@ -321,9 +379,10 @@
    "candidates": [
     {
      "id": "band-reveal",
-     "title": "Чистая гитара",
+     "title": "Гитара и клавиши",
      "file": "band/reveal.mp3",
-     "seconds": 0.83
+     "seconds": 2.74,
+     "bpm": 120
     }
    ]
   },
@@ -337,23 +396,28 @@
      "id": "band-strike-auto",
      "title": "Чередовать фразы группы",
      "file": "band/strike.mp3",
-     "seconds": 1.0,
+     "seconds": 2.69,
      "takes": [
       "band-strike",
       "band-strike-b"
-     ]
+     ],
+     "bpm": 120
     },
     {
      "id": "band-strike",
-     "title": "Бас и том",
+     "title": "Скольжение тромбона",
      "file": "band/strike.mp3",
-     "seconds": 1.0
+     "seconds": 2.69,
+     "bpm": 120,
+     "segue": 1.5
     },
     {
      "id": "band-strike-b",
-     "title": "Бас и приглушённая гитара",
+     "title": "Ответ низких духовых",
      "file": "band/strike-b.mp3",
-     "seconds": 1.0
+     "seconds": 2.79,
+     "bpm": 120,
+     "segue": 1.5
     }
    ]
   },
@@ -379,9 +443,10 @@
    "candidates": [
     {
      "id": "band-steal",
-     "title": "Переход на томах",
+     "title": "Шанс на перехват",
      "file": "band/steal.mp3",
-     "seconds": 1.97
+     "seconds": 4.2,
+     "bpm": 120
     },
     {
      "id": "mixkit-227",
@@ -417,9 +482,10 @@
    "candidates": [
     {
      "id": "band-award",
-     "title": "Бас, орган и гитара",
+     "title": "Банк у нас",
      "file": "band/award.mp3",
-     "seconds": 2.54
+     "seconds": 9.925,
+     "bpm": 120
     }
    ]
   },
@@ -535,9 +601,10 @@
    "candidates": [
     {
      "id": "band-timeup",
-     "title": "Общий удар",
+     "title": "Стоп по сигналу",
      "file": "band/timeup.mp3",
-     "seconds": 1.49
+     "seconds": 3.315,
+     "bpm": 120
     }
    ]
   },
@@ -549,9 +616,10 @@
    "candidates": [
     {
      "id": "band-final",
-     "title": "Вступление в миноре",
+     "title": "Выход в финал",
      "file": "band/final.mp3",
-     "seconds": 2.89
+     "seconds": 5.931,
+     "bpm": 120
     }
    ]
   },
@@ -577,9 +645,10 @@
    "candidates": [
     {
      "id": "band-final-reveal",
-     "title": "Электрогитара с эхом",
+     "title": "За секунду до очков",
      "file": "band/final-reveal.mp3",
-     "seconds": 0.83
+     "seconds": 2.7,
+     "bpm": 120
     }
    ]
   },
@@ -593,23 +662,37 @@
      "id": "band-final-points-auto",
      "title": "Чередовать фразы группы",
      "file": "band/final-points.mp3",
-     "seconds": 1.15,
+     "seconds": 3.55,
      "takes": [
       "band-final-points",
-      "band-final-points-b"
-     ]
+      "band-final-points-b",
+      "band-final-points-c"
+     ],
+     "bpm": 120
     },
     {
      "id": "band-final-points",
-     "title": "Малый акцент",
+     "title": "Восходящий рифф",
      "file": "band/final-points.mp3",
-     "seconds": 1.15
+     "seconds": 3.55,
+     "bpm": 120,
+     "segue": 2
     },
     {
      "id": "band-final-points-b",
-     "title": "Большой акцент",
+     "title": "Орган и медь",
      "file": "band/final-points-b.mp3",
-     "seconds": 1.15
+     "seconds": 3.825,
+     "bpm": 120,
+     "segue": 2
+    },
+    {
+     "id": "band-final-points-c",
+     "title": "Две трубы",
+     "file": "band/final-points-c.mp3",
+     "seconds": 3.8,
+     "bpm": 120,
+     "segue": 2
     }
    ]
   },
@@ -621,9 +704,10 @@
    "candidates": [
     {
      "id": "band-repeat",
-     "title": "Две гитарные ноты",
+     "title": "Двойной удар",
      "file": "band/repeat.mp3",
-     "seconds": 0.94
+     "seconds": 2.2,
+     "bpm": 120
     }
    ]
   },
@@ -635,10 +719,11 @@
    "candidates": [
     {
      "id": "band-roll",
-     "title": "Разгон группы",
+     "title": "Барабанная дробь",
      "file": "band/roll.mp3",
-     "seconds": 3.65,
-     "hit": 3
+     "seconds": 3.45,
+     "hit": 2,
+     "bpm": 120
     },
     {
      "id": "mixkit-566",
@@ -668,9 +753,10 @@
    "candidates": [
     {
      "id": "band-win",
-     "title": "Финальный аккорд группы",
+     "title": "Победный номер",
      "file": "band/win.mp3",
-     "seconds": 4.26
+     "seconds": 28.75,
+     "bpm": 120
     }
    ]
   },

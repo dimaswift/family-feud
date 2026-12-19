@@ -10,9 +10,9 @@
 // so the board can start playing before the whole recording is in memory.
 
 export const MUSIC_SLOTS = { theme: 'music-theme', round: 'music-round', final: 'music-final', victory: 'music-victory' };
-const SCENE_GAIN = { theme: 1, round: 0.72, final: 0.9, victory: 1 };
+const SCENE_GAIN = { theme: 1, round: 1, final: 1, victory: 1 };
 const LOOP_XF = 2.2;            // seconds of crossfade where a track loops back to its start
-const PREVIEW_SECONDS = 20;     // music tried from the remote plays this long on the board
+const PREVIEW_SECONDS = 45;     // music tried from the remote plays this long on the board
 const clamp01 = (v) => Math.max(0, Math.min(1, Number(v) || 0));
 
 function rampTo(param, ctx, value, seconds) {
@@ -102,6 +102,7 @@ class MusicTrack {
 
     _drop(voice) {
         if (!this.voices.delete(voice)) return;
+        if (!this.loop && !this.stopping && this.mgr.preview?.track === this) this.mgr.stopPreview();
         try { voice.el.pause(); } catch (e) { /* already gone */ }
         voice.el.removeAttribute('src');
         try { voice.el.load(); } catch (e) { /* already gone */ }
@@ -277,10 +278,23 @@ class SoundManager {
 
     _nextTake(slot) {
         const c = this.candidate(slot);
-        if (!c?.takes?.length) return c?.url;
+        if (!c?.takes?.length) return c;
         const i = (this.takeIndex.get(slot) || 0) % c.takes.length;
         this.takeIndex.set(slot, i + 1);
-        return this._url(slot, c.takes[i]);
+        return this.candidate(slot, c.takes[i]);
+    }
+
+    // Use the actual playhead, including after a loop, rather than a wall-clock
+    // metronome. An eighth-note pickup keeps the response within a card flip.
+    beatDelay(slot) {
+        if (!this.track || !this.musicVolume || !this.volume) return 0;
+        const bpm = this.candidate(slot)?.bpm;
+        if (!bpm || bpm !== this.candidate(MUSIC_SLOTS[this.scene])?.bpm) return 0;
+        const voice = this.track.voices.values().next().value;
+        if (!voice || voice.el.paused || voice.el.readyState < 3) return 0;
+        const step = 30 / bpm;
+        const phase = voice.el.currentTime % step;
+        return phase < 0.035 ? 0 : step - phase;
     }
 
     // is the chosen recording of a slot loaded and ready to play?
@@ -304,28 +318,40 @@ class SoundManager {
     // ---------------------------------------------------------------- effects
     setVolume(v) {
         this.volume = clamp01(v);
-        if (this.sfxBus) this.sfxBus.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.05);
+        if (this.sfxBus && !this.preview) this.sfxBus.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.05);
     }
 
     // Plays an effect: play('ding'), play('applause', { delay: 0.3, gain: 0.8 }).
-    // Returns a handle with stop(fadeSeconds).
+    // A follow-up can fade the first phrase on a future beat. A correction can
+    // still cancel both sources immediately, even while the files are loading.
     play(slot, opts = {}) {
-        const handle = { stopped: false, node: null, stop(fade = 0.2) { this.stopped = true; if (this.node) this.node.stop(fade); } };
+        this.stopPreview();
+        const take = this._nextTake(slot);
+        const url = take?.url;
+        const buf = url ? this.buffers.get(url) : null;
+        const handle = {
+            duration: buf?.duration ?? take?.seconds ?? 0,
+            segue: take?.segue,
+            stop(fade = 0.2, wait = 0) {
+                this.cut = { fade, at: performance.now() / 1000 + wait };
+                this.node?.stop(fade, wait);
+            }
+        };
         if (!this.ctx) return handle;
         if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
         const delay = Math.max(0, Number(opts.delay) || 0);
         const gain = opts.gain ?? 1;
-        const url = this._nextTake(slot);
-        const buf = url ? this.buffers.get(url) : null;
         if (buf) {
             handle.node = this._playBuffer(buf, gain, delay);
         } else if (url && !this.buffers.has(url)) {
             // still loading (the first seconds after start): play it if it arrives in time
             const asked = performance.now();
             this._load(url).then(b => {
-                if (handle.stopped) return;
                 const late = (performance.now() - asked) / 1000;
-                if (b && late < delay + 0.4) handle.node = this._playBuffer(b, gain, Math.max(0, delay - late));
+                const wait = handle.cut && handle.cut.at - performance.now() / 1000;
+                if (!b || late >= delay + 0.4 || (handle.cut && wait <= 0)) return;
+                handle.node = this._playBuffer(b, gain, Math.max(0, delay - late));
+                if (handle.cut) handle.node.stop(handle.cut.fade, wait);
             });
         }
         return handle;
@@ -343,10 +369,13 @@ class SoundManager {
         src.start(at);
         src.onended = () => { try { g.disconnect(); } catch (e) { /* already gone */ } };
         return {
-            stop: (fade = 0.2) => {
-                if (ctx.currentTime < at) { src.stop(); return; }
-                rampTo(g.gain, ctx, 0, fade);
-                try { src.stop(ctx.currentTime + fade + 0.02); } catch (e) { /* already stopped */ }
+            stop: (fade, wait) => {
+                const end = ctx.currentTime + wait;
+                if (end < at) { src.stop(); return; }
+                g.gain.cancelScheduledValues(ctx.currentTime);
+                g.gain.setValueAtTime(g.gain.value, end);
+                g.gain.linearRampToValueAtTime(0, end + fade);
+                src.stop(end + fade + 0.02);
             }
         };
     }
@@ -415,15 +444,18 @@ class SoundManager {
     }
 
     // a short dip under a stinger or applause
-    dipMusic(level, seconds) {
+    cancelDip() {
+        clearTimeout(this.dipTimer);
+        this.dipping = false;
+        this._updateDuck(0.65);
+    }
+
+    dipMusic(level, seconds, attack = 0.055) {
         clearTimeout(this.dipTimer);
         this.dipping = true;
         this.dipLevel = clamp01(level);
-        this._updateDuck(0.055);
-        this.dipTimer = setTimeout(() => {
-            this.dipping = false;
-            this._updateDuck(0.8);
-        }, seconds * 1000);
+        this._updateDuck(attack);
+        this.dipTimer = setTimeout(() => this.cancelDip(), seconds * 1000);
     }
 
     _updateDuck(time) {
@@ -433,33 +465,34 @@ class SoundManager {
     }
 
     // ---------------------------------------------------------------- trying sounds from the remote
-    previewSound(slot, id, retried) {
+    async previewSound(slot, id) {
         if (!this.ctx) return;
         this.unlock();
-        const s = this.catalog?.slots?.[slot];
-        const c = s && s.candidates.find(x => x.id === id);
-        if (!c) {
-            if (!retried) this.loadCatalog().then(() => this.previewSound(slot, id, true));
-            return;
-        }
-        if (s.kind === 'music') {
-            this.stopPreview();
-            this.previewBus.gain.value = Math.max(this.musicVolume, 0.35);
-            this.preview = { track: new MusicTrack(this, c.url, { fadeIn: 0.4, loop: false, dest: this.previewBus }) };
-            this.preview.timer = setTimeout(() => this.stopPreview(), PREVIEW_SECONDS * 1000);
-            this._updateDuck(0.3);
-        } else {
-            this._load(c.url).then(b => { if (b) this._playBuffer(b, 1, 0); });
-        }
+        this.stopPreview();
+        const request = this.previewRequest;
+        const find = () => this.catalog?.slots?.[slot]?.candidates.find(x => x.id === id);
+        if (!find()) await this.loadCatalog();
+        const c = find();
+        if (!c || this.previewRequest !== request) return;
+        const music = this.catalog.slots[slot].kind === 'music';
+        const level = music ? Math.max(this.musicVolume, 0.35) : this.volume;
+        this.sfxBus.gain.setTargetAtTime(0, this.ctx.currentTime, 0.018);
+        this.preview = { track: new MusicTrack(this, c.url, {
+            gain: level, fadeIn: music ? 0.4 : 0, loop: false, dest: this.previewBus
+        }) };
+        if (music) this.preview.timer = setTimeout(() => this.stopPreview(), PREVIEW_SECONDS * 1000);
+        this._updateDuck(0.1);
     }
 
     stopPreview() {
+        this.previewRequest = (this.previewRequest || 0) + 1;
         const p = this.preview;
         if (!p) return;
         this.preview = null;
         clearTimeout(p.timer);
-        p.track.stop(0.8);
-        this._updateDuck(0.8);
+        p.track.stop(0.08);
+        this.sfxBus.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.02);
+        this._updateDuck(0.6);
     }
 
     stopAll() {

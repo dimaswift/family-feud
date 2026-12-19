@@ -94,10 +94,12 @@ const HostFeudInner = () => {
         };
         // the host tries a sound or a piece of music from the remote's sounds page
         const onPreview = (d) => { if (d && d.slot && d.id) SoundManager.previewSound(d.slot, d.id); };
+        const onPreviewStop = () => SoundManager.stopPreview();
         socket.on('game_state', onGameState);
         socket.on('feud_sound', onSound);
         socket.on('buzz_event', onBuzz);
         socket.on('feud_preview', onPreview);
+        socket.on('feud_preview_stop', onPreviewStop);
         // the game lives on the server, so reopening the screen never resets scores
         socket.emit('request_state');
 
@@ -137,6 +139,7 @@ const HostFeudInner = () => {
             socket.off('feud_sound', onSound);
             socket.off('buzz_event', onBuzz);
             socket.off('feud_preview', onPreview);
+            socket.off('feud_preview_stop', onPreviewStop);
             if (stage) stage.dispose();
         };
     }, []);

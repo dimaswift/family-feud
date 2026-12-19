@@ -58,6 +58,13 @@ class FeudGame {
         this.timerDoneTimeout = null;
         this.splashTimer = null;
         this.saveTimer = null;
+        // A preview belongs to the last remote that requested it, outside saved game state and undo.
+        this.previewOwner = null;
+        this.stopPreview = () => {
+            this.previewOwner?.off('disconnect', this.stopPreview);
+            this.previewOwner = null;
+            this.io.emit('feud_preview_stop');
+        };
         this.buzzers = null;          // the big buttons (server/buzzers.js), when connected
         this.s = this.defaultState();
         this.restore();
@@ -336,7 +343,17 @@ class FeudGame {
             case 'feud_set_music_volume': return this.commit(() => this.setSetting('musicVolume', clamp(Number(p.volume) || 0, 0, 1)), { undoable: false });
             case 'feud_set_sound': return this.commit(() => this.setSound(p.slot, p.id), { undoable: false });
             case 'feud_preview_sound':
-                if (/^[a-z-]{2,30}$/.test(String(p.slot)) && p.id) this.io.emit('feud_preview', { slot: String(p.slot), id: String(p.id).slice(0, 200) });
+                if (!/^[a-z-]{2,30}$/.test(String(p.slot)) || !p.id) return undefined;
+                if (socket && socket !== this.previewOwner) {
+                    this.previewOwner?.off('disconnect', this.stopPreview);
+                    this.previewOwner?.emit('feud_preview_replaced');
+                    this.previewOwner = socket;
+                    socket.once('disconnect', this.stopPreview);
+                }
+                this.io.emit('feud_preview', { slot: String(p.slot), id: String(p.id).slice(0, 200) });
+                return undefined;
+            case 'feud_stop_preview':
+                if (socket === this.previewOwner) this.stopPreview();
                 return undefined;
             case 'feud_set_quality': return this.commit(() => QUALITY.includes(p.quality) && this.setSetting('quality', p.quality), { undoable: false });
             case 'feud_set_final_option': return this.commit(() => this.setFinalOption(p.key, p.value), { undoable: false });
