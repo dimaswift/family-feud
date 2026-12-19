@@ -114,14 +114,14 @@ export function Toast({ text, onDone }) {
 }
 
 // A volume slider: moves freely under the finger, sends the value when released
-export function VolumeRow({ icon, label, value, onCommit, disabled }) {
+export function VolumeRow({ icon, label, value, onCommit, disabled, compact }) {
     const [v, setV] = useState(value);
     useEffect(() => setV(value), [value]);
     const commit = () => { if (v !== value) onCommit(v); };
     return (
-        <label style={{ display: 'grid', gridTemplateColumns: '7.2rem 1fr 2.2rem', gap: 10, alignItems: 'center', fontSize: '0.85rem', fontWeight: 700, opacity: disabled ? 0.45 : 1 }}>
+        <label style={{ display: 'grid', gridTemplateColumns: compact ? 'auto minmax(0, 1fr) 2rem' : '7.2rem 1fr 2.2rem', gap: compact ? 7 : 10, alignItems: 'center', fontSize: '0.85rem', fontWeight: 700, opacity: disabled ? 0.45 : 1 }}>
             <span>{icon} {label}</span>
-            <input type="range" min={0} max={100} value={Math.round(v * 100)} onChange={e => setV(Number(e.target.value) / 100)}
+            <input type="range" aria-label={label} disabled={disabled} min={0} max={100} value={Math.round(v * 100)} onChange={e => setV(Number(e.target.value) / 100)}
                 onPointerUp={commit} onKeyUp={commit} onTouchEnd={commit} />
             <span style={{ textAlign: 'right', color: C.dim, fontVariantNumeric: 'tabular-nums' }}>{Math.round(v * 100)}</span>
         </label>

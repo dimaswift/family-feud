@@ -95,6 +95,11 @@ const HostFeudInner = () => {
         // the host tries a sound or a piece of music from the remote's sounds page
         const onPreview = (d) => { if (d && d.slot && d.id) SoundManager.previewSound(d.slot, d.id); };
         const onPreviewStop = () => SoundManager.stopPreview();
+        const joinBoard = () => socket.emit('feud_board', true);
+        const onPad = ({ slot, channel }, reply) => reply(SoundManager.playPad(slot, channel));
+        socket.on('feud_pad', onPad);
+        socket.on('connect', joinBoard);
+        if (socket.connected) joinBoard();
         socket.on('game_state', onGameState);
         socket.on('feud_sound', onSound);
         socket.on('buzz_event', onBuzz);
@@ -135,6 +140,9 @@ const HostFeudInner = () => {
             if (window.__buzz === onBuzz) delete window.__buzz;
             band.stop();
             SoundManager.stopAll();
+            socket.off('connect', joinBoard);
+            socket.off('feud_pad', onPad);
+            if (socket.connected) socket.emit('feud_board', false);
             socket.off('game_state', onGameState);
             socket.off('feud_sound', onSound);
             socket.off('buzz_event', onBuzz);

@@ -24,8 +24,11 @@ https://www.musicradar.com/news/sampleradar-free-sampled-funk-soul-samples-1
 Soulful keys
 https://www.musicradar.com/news/sampleradar-soulful-keys-samples
 
-Аплодисменты, ликование зала и дополнительные варианты некоторых эффектов
-сохранены из библиотеки Mixkit. Ссылки на записи есть в поле origin.
+Аплодисменты, смех зала, овации и дополнительные варианты некоторых эффектов
+взяты из библиотеки Mixkit. Для панели ведущего использованы фрагменты Big crowd
+laughing и Crowd laugh с изменённой громкостью и плавным затуханием.
+Ссылки на записи есть в поле origin.
+https://mixkit.co/free-sound-effects/laugh/
 https://mixkit.co/license/
 
 Свои файлы добавляйте в папку sounds рядом с «100 к Одному.exe».

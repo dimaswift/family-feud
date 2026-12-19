@@ -230,3 +230,80 @@ test('a second remote can take over a preview without the first remote stopping 
     b.emit('disconnect');
     assert.deepEqual(calls, ['feud_preview', 'feud_preview', 'feud_preview_stop']);
 });
+
+// Stand in for the audio device, keeping the real catalog selection, channel
+// replacement and background mixing logic.
+function soundboard() {
+    const s = new manager.constructor();
+    s.ctx = { state: 'running', currentTime: 0 };
+    s.catalog = structuredClone(catalog);
+    for (const slot of ['applause', 'laugh', 'cheer', 'rimshot', 'drumroll', 'trombone']) {
+        const group = s.catalog.slots[slot];
+        assert.equal(group.kind, 'sfx');
+        for (const item of group.candidates) {
+            item.url = '/sounds/lib/' + item.file;
+            s.buffers.set(item.url, { duration: item.seconds });
+        }
+    }
+    s.duckGain = { gain: { setTargetAtTime(level) { s.background = level; } } };
+    s._playBuffer = (buffer, gain, delay, end) => ({
+        buffer, gain, delay, end,
+        stop() { this.stopped = true; }
+    });
+    return s;
+}
+
+test('the soundboard layers an audience reaction over the drums and retriggers only its own row', () => {
+    const s = soundboard();
+    s.choices = { laugh: 'mixkit-424' };
+    assert.deepEqual(s.playPad('rimshot', 'band'), { seconds: recording('rimshot').seconds });
+    const drums = s.pads.get('band');
+    s.playPad('applause', 'audience');
+    const applause = s.pads.get('audience');
+    assert.equal(s.playPad('laugh', 'audience').seconds, 4.125);
+    assert.ok(applause.stopped);
+    assert.ok(!drums.stopped);
+    const laugh = s.pads.get('audience');
+    applause.end();
+    assert.equal(s.pads.get('audience'), laugh);
+    s.playPad('laugh', 'audience');
+    assert.ok(laugh.stopped);
+    assert.equal(s.pads.size, 2);
+    drums.end();
+    assert.equal(s.pads.size, 1);
+    assert.ok(s.background < 1);
+    s.pads.get('audience').end();
+    assert.equal(s.pads.size, 0);
+    assert.equal(s.background, 1);
+});
+
+test('manual stop preserves the automated cues and their music levels', () => {
+    const s = soundboard();
+    const auto = s.play('cheer');
+    s.dipping = true;
+    s.dipLevel = 0.08;
+    s.holds = 1;
+    s.playPad('cheer', 'audience');
+    s.playPad('trombone', 'band');
+    const manual = [...s.pads.values()];
+    s.playPad('stop');
+    assert.ok(manual.every(clip => clip.stopped));
+    assert.ok(!auto.node.stopped);
+    assert.equal(s.background, 0.08);
+    assert.equal(s.holds, 1);
+    assert.equal(s.pads.size, 0);
+});
+
+test('a blocked, muted or unavailable pad never queues a late sound', () => {
+    const s = soundboard();
+    s.ctx.state = 'suspended';
+    assert.ok(s.playPad('rimshot', 'band').error);
+    s.ctx.state = 'running';
+    s.volume = 0;
+    assert.ok(s.playPad('laugh', 'audience').error);
+    s.volume = 0.7;
+    s.buffers.clear();
+    assert.ok(s.playPad('drumroll', 'band').error);
+    assert.equal(s.pads.size, 0);
+    assert.equal(s.loading.size, 0);
+});

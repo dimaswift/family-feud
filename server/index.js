@@ -89,7 +89,30 @@ app.put('/api/feud/questions', (req, res) => {
 const allIps = getLocalIps();
 const PRIMARY_IP = allIps.length > 0 ? allIps[0].address : 'localhost';
 
+// Live, one-shot commands have no place in game state, history or a reconnect.
+// The audience and the musicians can play together, one clip per channel.
+const padChannels = new Map([
+    ['applause', 'audience'], ['laugh', 'audience'], ['cheer', 'audience'],
+    ['rimshot', 'band'], ['drumroll', 'band'], ['trombone', 'band']
+]);
+
 io.on('connection', (socket) => {
+    socket.on('feud_board', active => active ? socket.join('boards') : socket.leave('boards'));
+    socket.on('feud_pad', slot => {
+        const channel = padChannels.get(slot);
+        if (!channel && slot !== 'stop') return;
+        // Only a board knows the decoded length (including the host's own files).
+        io.to('boards').timeout(1500).emit('feud_pad', { slot, channel }, (err, replies) => {
+            const played = replies.find(r => Number.isFinite(r?.seconds));
+            if (played) {
+                io.emit('feud_pad_played', { slot, channel, seconds: played.seconds });
+            } else {
+                const message = err ? 'Табло не отвечает' : 'Откройте табло игры на компьютере';
+                socket.emit('feud_pad_error', replies[0]?.error || message);
+            }
+        });
+    });
+
     // The board needs the LAN address to build the QR code for the remote;
     // the other addresses let the host pick another adapter if this one is wrong
     const sendInfo = () => socket.emit('system_info', { ip: PRIMARY_IP, allIps, port: server.address()?.port || 3030 });

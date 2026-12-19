@@ -131,6 +131,7 @@ class SoundManager {
         this.volume = 0.7;
         this.musicVolume = 0.4;
         this.takeIndex = new Map();
+        this.pads = new Map();
         this.musicOn = true;
         this.catalog = null;         // { slots: { slot: { kind, default, candidates: [{ id, url, title, hit? }] } } }
         this.catalogAt = 0;
@@ -357,19 +358,53 @@ class SoundManager {
         return handle;
     }
 
-    _playBuffer(buffer, gain, delay, dest) {
+    // Manual pads use the group's volume but own their sources. Stopping them
+    // must not cut off a game cue, release a held victory or reset the timer.
+    playPad(slot, channel) {
+        if (slot === 'stop') {
+            this.stopPads();
+            return { seconds: 0 };
+        }
+        if (!this.ctx || this.ctx.state !== 'running') return { error: 'Нажмите на табло, чтобы включить звук' };
+        if (!this.volume) return { error: 'Поднимите громкость «Группа» на пульте' };
+        const url = this._url(slot);
+        const buf = this.buffers.get(url);
+        if (!buf) return { error: this.buffers.has(url) ? 'Не удалось прочитать запись' : 'Звуки ещё загружаются' };
+
+        this.stopPreview();
+        this.pads.get(channel)?.stop(0.06);
+        const player = this._playBuffer(buf, 0.9, 0, () => {
+            if (this.pads.get(channel) !== player) return;
+            this.pads.delete(channel);
+            this._updateDuck(0.45);
+        });
+        this.pads.set(channel, player);
+        this._updateDuck(0.08);
+        return { seconds: buf.duration };
+    }
+
+    stopPads() {
+        for (const player of this.pads.values()) player.stop(0.1);
+        this.pads.clear();
+        this._updateDuck(0.35);
+    }
+
+    _playBuffer(buffer, gain, delay, onEnded) {
         const ctx = this.ctx;
         const src = ctx.createBufferSource();
         src.buffer = buffer;
         const g = ctx.createGain();
         g.gain.value = gain;
         src.connect(g);
-        g.connect(dest || this.sfxBus);
+        g.connect(this.sfxBus);
         const at = ctx.currentTime + delay;
         src.start(at);
-        src.onended = () => { try { g.disconnect(); } catch (e) { /* already gone */ } };
+        src.onended = () => {
+            g.disconnect();
+            onEnded?.();
+        };
         return {
-            stop: (fade, wait) => {
+            stop: (fade, wait = 0) => {
                 const end = ctx.currentTime + wait;
                 if (end < at) { src.stop(); return; }
                 g.gain.cancelScheduledValues(ctx.currentTime);
@@ -460,7 +495,8 @@ class SoundManager {
 
     _updateDuck(time) {
         if (!this.duckGain) return;
-        const level = this.preview ? 0 : Math.min(this.duck, this.dipping ? this.dipLevel : 1);
+        const pads = !this.volume || !this.pads.size ? 1 : this.pads.has('band') ? 0.32 : 0.7;
+        const level = this.preview ? 0 : Math.min(this.duck, pads, this.dipping ? this.dipLevel : 1);
         this.duckGain.gain.setTargetAtTime(level, this.ctx.currentTime, time / 3);
     }
 
@@ -496,6 +532,7 @@ class SoundManager {
     }
 
     stopAll() {
+        this.stopPads();
         clearTimeout(this.dipTimer);
         this.dipping = false;
         this.duck = 1;

@@ -8,6 +8,7 @@ import FinalPanel, { FinalBar } from './remote/FinalPanel';
 import ResultsPanel from './remote/ResultsPanel';
 import SettingsSheet from './remote/SettingsSheet';
 import QuestionsSheet from './remote/QuestionsSheet';
+import Soundboard from './remote/Soundboard';
 import './remote/control.css';
 
 // ---------------------------------------------------------------------------
@@ -38,6 +39,7 @@ const FeudControl = () => {
     const [state, setState] = useState(null);
     const [connected, setConnected] = useState(socket.connected);
     const [sheet, setSheet] = useState(null);       // null | 'settings' | 'questions'
+    const [padsOpen, setPadsOpen] = useState(false);
     const [confirm, setConfirm] = useState(null);
     const [toast, setToast] = useState(null);
     useWakeLock();
@@ -117,8 +119,15 @@ const FeudControl = () => {
                     <button className="host-tool host-splash" onClick={() => act('feud_set_splash', { on: !state.splash })} data-splash={state.splash}>
                         {state.splash ? '▶ Табло' : '★ Заставка'}
                     </button>
+                    <button className="host-tool host-audio" onClick={() => setPadsOpen(open => !open)}
+                        aria-expanded={padsOpen} aria-controls="soundboard">
+                        <svg viewBox="0 0 28 20" aria-hidden="true"><path d="M2 9v2m4-6v10m4-13v16m4-11v6m4-10v14m4-11v8m4-5v2" /></svg>
+                        Звуки
+                    </button>
                     <button className="host-tool" onClick={() => setSheet('settings')} aria-label="Настройки">⋯</button>
                 </div>
+                <Soundboard open={padsOpen} connected={connected} volume={state.settings?.volume ?? 0.7}
+                    act={act} showToast={showToast} />
             </header>
 
             {!connected && (

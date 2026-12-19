@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 4,
  "source": "100 к Одному · студийная группа. Аранжировки из записей SampleRadar и Versilian Studios. Зал и дополнительные эффекты — Mixkit. Источники в /sounds/README.txt.",
  "slots": {
   "music-theme": {
@@ -789,6 +789,58 @@
      "seconds": 9,
      "origin": "https://assets.mixkit.co/active_storage/sfx/3022/3022-preview.mp3",
      "ru": "Стадион радуется"
+    }
+   ]
+  },
+  "laugh": {
+   "label": "Смех зала",
+   "group": "Ведущий",
+   "kind": "sfx",
+   "default": "mixkit-460",
+   "candidates": [
+    {
+     "id": "mixkit-460",
+     "title": "Big crowd laughing",
+     "file": "laugh/460.mp3",
+     "seconds": 4.9,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/460/460-preview.mp3",
+     "ru": "Большой зал"
+    },
+    {
+     "id": "mixkit-424",
+     "title": "Crowd laugh",
+     "file": "laugh/424.mp3",
+     "seconds": 4.125,
+     "origin": "https://assets.mixkit.co/active_storage/sfx/424/424-preview.mp3",
+     "ru": "Дружный смех"
+    }
+   ]
+  },
+  "rimshot": {
+   "label": "Отбивка под шутку",
+   "group": "Ведущий",
+   "kind": "sfx",
+   "default": "band-rimshot",
+   "candidates": [
+    {
+     "id": "band-rimshot",
+     "title": "Ба-дум-тсс",
+     "file": "band/rimshot.mp3",
+     "seconds": 1.98
+    }
+   ]
+  },
+  "trombone": {
+   "label": "Неудачная шутка",
+   "group": "Ведущий",
+   "kind": "sfx",
+   "default": "band-trombone",
+   "candidates": [
+    {
+     "id": "band-trombone",
+     "title": "Грустный тромбон",
+     "file": "band/trombone.mp3",
+     "seconds": 3.43
     }
    ]
   }

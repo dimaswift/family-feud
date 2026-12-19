@@ -55,6 +55,95 @@
 .host-tools .host-splash { width: auto; font-size: .78rem; padding: 0 11px; }
 .host-splash[data-splash=true] { background: linear-gradient(160deg, #317bff, #134bb7); border-color: #609aff; }
 
+/* Two rows of live sound pads. Keep the question and game controls usable. */
+.host-tools .host-audio {
+    width: 56px;
+    color: var(--gold);
+    font-size: .68rem;
+    line-height: 1;
+    padding-block: 4px;
+    background: #2a241b;
+    border-color: #ffda7c55;
+}
+.host-audio svg { width: 26px; height: 18px; stroke-width: 2.4; }
+.host-tools .host-audio[aria-expanded=true] { color: #281a01; background: var(--gold); }
+.soundboard {
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 10px var(--edge) 0;
+}
+.sound-pads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.sound-pad, .pad-actions button {
+    touch-action: manipulation;
+    user-select: none;
+    border-radius: 12px;
+    font-weight: 750;
+    color: #f3f7ff;
+}
+.sound-pad {
+    --accent: #73d8ff;
+    --tint: #142b42;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    position: relative;
+    overflow: hidden;
+    gap: 4px;
+    min-height: 60px;
+    border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--surface));
+    background: linear-gradient(160deg, var(--tint), var(--surface));
+    font-size: clamp(.65rem, 3.13vw, .81rem);
+}
+.sound-pad:nth-child(n+4) { --accent: var(--gold); --tint: #342b22; }
+.sound-pad svg { width: 28px; height: 25px; color: var(--accent); stroke-width: 2.15; }
+.sound-pad[aria-pressed=true] {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 19%, var(--tint));
+}
+.sound-pad i {
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--accent);
+    transform-origin: left;
+    animation: sound-remaining linear forwards;
+}
+@keyframes sound-remaining { to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .sound-pad i { animation: none; } }
+.pad-actions { display: flex; align-items: center; gap: 15px; margin-top: 6px; }
+.pad-actions label { flex: 1; min-width: 0; color: #cfdbef; }
+.pad-actions input { min-width: 0; height: 40px; }
+.pad-actions button {
+    display: flex; gap: 7px; align-items: center; justify-content: center;
+    padding-inline: 16px; height: 42px; font-size: .83rem;
+    border: 1px solid #ff8a804d;
+    background: #311c23;
+    color: #ffaaa3;
+}
+.pad-actions svg { width: 12px; height: 12px; stroke: none; fill: currentColor; }
+@media (max-width: 429px) {
+    .host-tools > img { display: none; }
+    .host-tools .host-splash { padding-inline: 8px; }
+}
+@media (max-width: 359px) {
+    .host-tools { gap: 4px; }
+    .host-tools .host-audio { width: 48px; }
+    .host-tools .host-splash { font-size: .68rem; padding-inline: 5px; }
+    .host-title strong { font-size: .81rem; }
+    .sound-pads { gap: 4px; }
+}
+@media (max-height: 680px) {
+    .sound-pad { min-height: 50px; gap: 2px; }
+    .sound-pad svg { height: 21px; }
+    .soundboard { padding-top: 6px; }
+    .pad-actions { margin-top: 3px; }
+}
+@media (max-height: 480px) and (min-width: 550px) {
+    .soundboard { max-width: 700px; }
+    .sound-pads { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+    .sound-pad { font-size: clamp(.58rem, 1.66vw, .78rem); }
+}
+
 /* The full width of the monitor is available for long questions. */
 .host-question {
     border-radius: 17px;
@@ -217,9 +306,7 @@
 .bank-action[data-success=true] { background: linear-gradient(150deg, var(--team), color-mix(in srgb, var(--team) 67%, #081326)); }
 
 @media (max-width: 370px) {
-    .host-tools > img { display: none; }
     .host-tools { gap: 5px; }
-    .host-tools .host-splash { padding-inline: 8px; }
     .question-tools .question-toggle { padding-inline: 8px; gap: 5px; font-size: .71rem; }
     .question-tools .question-index { font-size: .72rem; }
     .turn-teams .turn-team { padding-inline: 8px; font-size: .8rem; }
